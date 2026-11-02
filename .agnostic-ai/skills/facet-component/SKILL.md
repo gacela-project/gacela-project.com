@@ -1,75 +1,46 @@
 ---
 name: facet-component
-description: Add or change a component in the Facet design system. Use when building any new visual element for the site, or when a component needs new tokens, states or a dark-theme fix.
+description: Use when adding or changing a Facet design system component, or when a component needs new tokens, states or a dark-theme fix.
 ---
 
-# Adding a component to Facet
+# Facet component
 
-Facet is the design system in `src/design`. It is plain CSS: custom properties for tokens, `@layer` for cascade control,
-and one file per component. There is no framework and no build step, so the cascade order is the architecture.
-
-## Layer order
+Facet (`src/design`) is plain CSS: custom properties for tokens, `@layer` for cascade order, one file per component. No framework, no build step.
 
 ```css
 @layer reset, tokens, base, layout, components, utilities;
 ```
 
-A component belongs in `components`. If you find yourself writing `!important` or a long selector chain to win
-specificity, you are in the wrong layer.
+Components belong in `components`. Needing `!important` or a long selector chain means the wrong layer.
 
 ## Steps
 
-**1. Check whether it already exists.** `ls src/design/components/` first. Most "new" components are an existing one
-with a modifier.
+1. **Reuse.** `ls src/design/components/`. Most new components are an existing one plus a modifier.
+2. **Tokens first.** Every colour, space, radius, shadow and type size is a token. Add missing ones to `src/design/tokens.css` in the right scale, for both themes. A raw hex, `rgb()` or `oklch()` outside `tokens.css` is a bug; the convention guard hook reports it. Prefer semantic tokens (`--surface-raised`) over literal ones (`--gray-100`).
+3. **Write the component** in `src/design/components/<name>.css`:
 
-**2. Tokens before CSS.** Every colour, space, radius, shadow and type size must be a token. If the component needs a
-value that has no token, add the token to `src/design/tokens.css` in the right scale, and define it for both themes. A
-raw hex, `rgb()` or `oklch()` outside `tokens.css` is a bug and the convention guard hook will tell you so.
+   ```css
+   @layer components {
+     .callout {
+       --callout-accent: var(--color-accent); /* modifiers override only these */
+       padding: var(--space-4) var(--space-5);
+       border-inline-start: 2px solid var(--callout-accent);
+       background: var(--surface-sunken);
+       border-radius: var(--radius-sm);
+     }
+     .callout--warning { --callout-accent: var(--color-warning); }
+   }
+   ```
 
-Semantic tokens beat literal ones: `--surface-raised` rather than `--gray-100`. The literal scale exists so the semantic
-layer has something to point at.
+   One class per component, `--modifier` naming, no element selectors reaching outside it, logical properties (`padding-inline`), `:focus-visible` on anything interactive.
+4. **Register** the `@import` in `src/design/index.css`, in layer order.
+5. **Both themes.** Dark is a token swap, never a second stylesheet. Check that surfaces separate from the background, borders show without glowing, and text holds 4.5:1.
+6. **Show it** on `content/pages/design-system.md`: default, each modifier, and the states that matter (hover, focus, disabled, empty, overflowing). An unlisted component drifts unseen.
+7. **Responsive without media queries first:** `clamp()`, `min()`, `repeat(auto-fit, minmax(..., 1fr))`, container queries. Use a media query only when the layout changes shape.
 
-**3. Write the component.**
+## Done
 
-```css
-/* src/design/components/callout.css */
-@layer components {
-  .callout {
-    /* component-scoped variables first, so modifiers only override these */
-    --callout-accent: var(--color-accent);
-
-    padding: var(--space-4) var(--space-5);
-    border-inline-start: 2px solid var(--callout-accent);
-    background: var(--surface-sunken);
-    border-radius: var(--radius-sm);
-  }
-
-  .callout--warning {
-    --callout-accent: var(--color-warning);
-  }
-}
-```
-
-Rules: one class per component with a `--modifier` convention, no element selectors that reach outside the component,
-logical properties (`padding-inline`, `border-inline-start`) rather than physical ones, and `:focus-visible` styling on
-anything interactive.
-
-**4. Register it.** Add the `@import` to `src/design/index.css` in layer order.
-
-**5. Both themes.** Dark is a token swap, never a second stylesheet. Load the page in both and check: surfaces still
-separate from the background, borders are visible without glowing, and text contrast holds at 4.5:1.
-
-**6. Add it to the design system page.** `content/pages/design-system.md` renders every component in every state. A component that
-is not on that page will drift, because nobody will see it break. Show the default, each modifier, and the states that
-matter (hover, focus, disabled, empty, overflowing).
-
-**7. Check responsiveness without media queries first.** `clamp()`, `min()`,
-`grid-template-columns: repeat(auto-fit, minmax(…, 1fr))` and container queries solve most layout problems more robustly
-than breakpoints. Reach for a media query when the layout genuinely needs to change shape, not merely to resize.
-
-## Before you call it done
-
-- `npm run build` and look at the real page, at 1440px, 768px and 375px.
-- Tab to the component. Focus must be visible.
-- Disable JavaScript. It must still look right.
-- Any animation under 300ms, and inside a `prefers-reduced-motion: no-preference` guard.
+- `npm run build`; view the page at 1440px, 768px and 375px.
+- Tab to the component: focus is visible.
+- With JavaScript disabled it still looks right.
+- Animation under 300ms, inside `prefers-reduced-motion: no-preference`.

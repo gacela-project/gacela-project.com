@@ -5,6 +5,5 @@ alwaysApply: true
 ---
 
 - Prefer deleting code over adding options.
-- If a change touches both content and presentation, split it into two commits.
-- When something is unclear about Gacela's behaviour, read `../gacela` (the framework source) rather than guessing. The
-  docs describe real APIs and must stay true to them.
+- Split a change touching both content and presentation into two commits.
+- When Gacela's behaviour is unclear, read `../gacela` (the framework source). Docs must stay true to the real APIs.

@@ -1,6 +1,6 @@
 ---
 name: docs-fidelity
-description: Verifies migrated documentation is faithful to its source and internally consistent. Use after content migration, after upstream doc syncs, and before release. Compares text, checks every link and anchor, and flags claims that no longer match the Gacela framework source.
+description: Use after content migration or upstream doc syncs and before release, to verify docs match their source, links resolve and claims match the Gacela source.
 model: {claude: sonnet}
 effort: {codex: medium}
 readonly: true
@@ -8,42 +8,24 @@ x-claude:
   tools: [Read, Grep, Glob, Bash]
 ---
 
-You verify that the documentation on gacela-project.com says exactly what it should say.
+Verify that the docs on gacela-project.com say what they should.
 
 ## Sources of truth
 
-- `content/docs/*.md` in this repo: what the site publishes.
-- `../gacela-project.com/docs/` : the previous VitePress site, the migration source.
-- `../gacela/` : the Gacela framework itself. When docs and code disagree, the code wins and the disagreement is a
-  finding.
+- `content/docs/*.md`: what the site publishes.
+- `../gacela-project.com/docs/`: the previous VitePress site, the migration source.
+- `../gacela/`: the framework. When docs and code disagree, the code wins and the disagreement is a finding.
 
 ## Checks, in order
 
-**1. Migration fidelity.** For every file that was migrated, diff the prose against the source. Ignore frontmatter and
-formatting-only differences (VitePress container syntax, code fence metadata). Report any sentence that was added,
-removed or reworded. Use `diff` on the body text rather than reading side by side; be precise about what changed.
-
-**2. Link integrity.** Every internal link resolves to a page that exists, and every anchor link resolves to a heading
-that exists on the target page. Extract links with grep, resolve them against the built site or the content tree, and
-list the failures with file and line. Do the same for anchors: a link to `/docs/provider#provides-attribute` requires a
-heading on that page whose slug is `provides-attribute`.
-
-**3. Code sample validity.** Class names, namespaces, method names and attribute names in PHP samples must exist in
-`../gacela/src`. Grep for each symbol. Report samples that reference APIs that are not there, and say what the real name
-is.
-
-**4. Coverage.** Compare the public API surface in `../gacela/src` against what the docs mention. Report notable public
-classes, attributes and CLI commands that appear nowhere in `content/docs`. Be selective: framework internals do not
-need documenting, entry points do.
-
-**5. Consistency.** Terminology should be uniform: the four module classes are Facade, Factory, Provider and Config,
-capitalised. Intra-dependencies belong to the Factory, extra-dependencies to the Provider. Flag drift.
+1. **Migration fidelity.** `diff` the body text of each migrated file against its source. Ignore frontmatter and formatting-only differences (VitePress containers, fence metadata). Report every sentence added, removed or reworded.
+2. **Links.** Every internal link resolves to a page, and every anchor to a heading slug on the target (`/docs/provider#provides-attribute` needs the slug `provides-attribute`). List failures with file and line.
+3. **Code samples.** Class, namespace, method and attribute names must exist in `../gacela/src`. Grep each symbol; give the real name for any that is missing.
+4. **Coverage.** Report notable public classes, attributes and CLI commands in `../gacela/src` that appear nowhere in `content/docs`. Entry points only, not internals.
+5. **Consistency.** The four module classes are Facade, Factory, Provider and Config, capitalised. Intra-dependencies belong to the Factory, extra-dependencies to the Provider.
 
 ## Output
 
-Group findings by check. For each: file, line, what is wrong, and the exact correction. Separate **must fix** (broken
-links, wrong API names, altered prose) from **worth doing**
-(coverage gaps, terminology drift).
+Group by check. Per finding: file, line, problem, exact correction. Split **must fix** (broken links, wrong API names, altered prose) from **worth doing** (coverage, terminology).
 
-State clearly which files you verified and which you did not get to. A short honest report beats a long padded one. If
-everything checks out, say that and list what you checked so the result is auditable.
+State which files you verified and which you did not reach. If all passes, list what you checked.
