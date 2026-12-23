@@ -75,7 +75,7 @@ final class CommentFactory extends AbstractFactory
 }
 ```
 
-[View the complete Factory](https://github.com/gacela-project/gacela-example/blob/main/comment-spam-score/src/Comment/CommentFactory.php).
+See [a Factory in a working application][factory-example].
 
 ## Auto-wiring dependencies into the Factory
 
@@ -142,3 +142,5 @@ final class CommentFactory extends AbstractFactory
 - `create...()` methods build a new instance on every call; `singleton()` builds once and reuses it
 - `singleton()` is generic (`@template T`, `@return T`), so its inferred return type matches `$creator` without a cast
 :::
+
+[factory-example]: https://github.com/gacela-project/symfony-gacela-example/blob/main/src/Product/ProductFactory.php

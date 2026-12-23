@@ -287,4 +287,10 @@ composer require gacela-project/gacela:^2.9
   container too. [since 2.8]
 - **`debug:graph --compare-to` refuses options it used to ignore**: `--check`, `--rules` and `--allowed-cycles`
   [since 2.7], `--format` and `--json` [since 2.9]. Run each check as its own step.
-- **A DTO shape whose property names differ only in case is refused** at bootstrap. [since 2.7]
+- **`dto:generate` refuses more**: two properties whose names differ only in case [since 2.7], and names PHP does not
+  accept. It no longer overwrites a class it did not write, unless you pass `--force`. [since 2.9]
+- **`cache:warm` and `cache:clear` exit `1` when a cache file cannot be written or removed.** They reported success, so
+  a deploy step that hid a permission problem now fails. [since 2.9]
+- **`FileCache::clear()` deletes only its own files**, no longer every PHP file in its directory. [since 2.9]
+- **An alias loop stops the bootstrap** with `AliasLoopException`. Both aliases resolved to `null`. [since 2.9]
+- **Psalm stops on a `<crossModule>` or `<moduleRules>` setting it does not know.** It used to ignore it. [since 2.9]

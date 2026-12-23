@@ -22,7 +22,10 @@ $cache->forget('user:42');
 $cache->clear();
 ```
 
-- One `.php` file per key (SHA1-hashed), written atomically through a staged `.tmp` and `rename`.
+- One `.php` file per key, written atomically through a staged `.tmp` and `rename`. The name is `gacela-fc-` and the
+  hash of the key. [since 2.9] Files written before 2.9 still work.
+- `clear()` deletes only the cache's own files, so other PHP files in the directory are safe. [since 2.9]
+- A damaged file counts as a miss, and the next `put()` replaces it. [since 2.9]
 - `writeContentsAtomically(string $file, string $content): bool` writes already-rendered content to a path, with the
   same staged `.tmp` and `rename` guarantees as `put()`. The higher-level `writeAtomically()` wraps it.
 - Each entry has its own TTL. `ttl: 0` means forever; a negative TTL writes an entry that has already expired.
@@ -56,7 +59,7 @@ $cache->invalidateLeaf('file:a.php');   // only this key; dependents stay valid
 
 - `get`, `put` and `has` go straight to the underlying `FileCache`, with zero overhead on the hot path.
 - The dependency graph is stored next to the values (`.gacela-scoped-cache-graph.php`) and survives process restarts.
-- `dependsOn()` rejects a cycle at once: self, two-node or transitive.
+- `dependsOn()` rejects a cycle at once, self, two-node or transitive, with a `CycleDetectedException`.
 - One writer at a time: when several processes race on `dependsOn()`, edges added between load and persist may be lost.
   The value store underneath stays safe to read under concurrency either way.
 

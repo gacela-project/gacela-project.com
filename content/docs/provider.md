@@ -101,7 +101,8 @@ final class SalesFacade extends AbstractFacade
 ## More `#[Provides]` patterns
 
 `#[Provides]` also accepts string IDs and non-Facade services. Gacela wraps each method in a lazy closure and passes it
-the `Container` when the signature declares one.
+the `Container` when the signature declares one. The parameter can also be typed as a `ContainerInterface`, Gacela's or
+the PSR one. [since 2.9]
 
 ```php
 <?php # src/Sales/SalesProvider.php

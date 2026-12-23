@@ -25,8 +25,8 @@ next concept only when you need it.
     <span>Choose between Factory, Provider, bindings, Inject, and Service Map.</span>
   </a>
   <a class="card-grid__card" href="/docs/upgrading">
-    <strong>Upgrade to 2.0</strong>
-    <span>Check requirements, replace removed APIs, and verify the migration.</span>
+    <strong>Upgrade Gacela</strong>
+    <span>From 1.21 to 2.0, then through each minor to 2.9.</span>
   </a>
   <a class="card-grid__card" href="/used-in">
     <strong>Study a real application</strong>

@@ -61,6 +61,9 @@ return function (GacelaConfig $config) {
 A specific listener matches by inheritance: it runs for the class it names and for every event that extends or
 implements it. One listener on `AbstractGacelaClassResolverEvent` covers all four resolver events. [since 2.4]
 
+Generic listeners run first. Then the specific ones run in the order you declare them, whether they name the event
+itself or something it extends. [since 2.9]
+
 Every event implements `GacelaEventInterface`, which exposes `toString(): string` for logging. Concrete events add typed
 accessors, listed in the catalog below.
 

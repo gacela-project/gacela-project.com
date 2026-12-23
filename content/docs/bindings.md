@@ -213,6 +213,9 @@ return function (GacelaConfig $config) {
 `$container->get('logger')` resolves through `LoggerInterface::class`, so an alias has its target's lifetime. Here the
 target builds a new `FileLogger` on each resolution, so the two calls return different instances.
 
+An alias can point to another alias. A loop throws `AliasLoopException` at bootstrap and names the aliases in it.
+[since 2.9]
+
 ## Contextual Bindings
 
 ```php

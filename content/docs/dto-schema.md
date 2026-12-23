@@ -40,8 +40,12 @@ return static function (GacelaConfig $config): void {
 supply. Declaring both throws `MalformedDtoSchemaException`. A default whose type does not match the declared type is
 refused the same way, except that an `int` is accepted where a `float` is declared.
 
+A property name must be one that PHP accepts, so `this` is refused, and so is a class name PHP reserves. [since 2.9] Two
+properties whose names differ only in case are refused too, because their getters would be the same method. [since 2.7]
+
 Nothing in a schema runs during a request. Only `dto:generate` reads it, so a malformed declaration fails the command,
-not the application.
+not the application. The one exception is [two declarers that disagree](#one-shape-several-declarers): that stops the
+bootstrap.
 
 ## Generate the class
 
@@ -51,6 +55,8 @@ vendor/bin/gacela dto:generate
 
 - `--dry-run`: report what would change, write nothing
 - `--check`: like `--dry-run`, and exit non-zero when a class would be written
+- `--force`: also replace a class that `dto:generate` did not write. Without it, the command names that class, leaves it
+  as it is and exits `1`. [since 2.9]
 
 The file lands where the project's own `composer.json` `psr-4` map puts that namespace, longest matching prefix first.
 A shape under a namespace that no prefix covers is reported as `No composer autoload prefix covers …`, and the command
@@ -209,9 +215,9 @@ $config->declareDtoSchema(Vendor\Billing\Invoice::class, [
 ```
 
 Redeclaring an existing property is refused unless the new declaration says exactly the same thing.
-`MalformedDtoSchemaException` names the class and the property: another declarer may extend a shape, never redefine
-it. Rewording a `describe()` is not a redefinition, because a description is prose about the property, not part of
-its shape.
+`Gacela::bootstrap()` then throws a `MalformedDtoSchemaException` that names the class and the property: another
+declarer may extend a shape, never redefine it. Rewording a `describe()` is not a redefinition, because a description is
+prose about the property, not part of its shape.
 
 ::: warning The generated file is derived
 Do not edit it. The next `dto:generate` overwrites it, and `--check` reports the edit as a class that would be

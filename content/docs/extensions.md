@@ -234,7 +234,7 @@ An app-wide extension on a mistyped id can only be reported as matching nothing 
 ## Extend Gacela Config
 
 ```php
-extendGacelaConfig(string $configClass);
+extendGacelaConfig(string $className);
 extendGacelaConfigs(array $list);
 ```
 
@@ -286,6 +286,9 @@ return function (GacelaConfig $config) {
   ]);
 };
 ```
+
+Asking for a key nobody registered throws an `OutOfBoundsException` that lists the known keys. A key whose class does
+not exist throws a `HandlerRegistryException` that names both. [since 2.9]
 
 ## Health Check Registration
 

@@ -36,8 +36,6 @@ $score = (new CommentFacade())->getSpamScore('Lorem ipsum!');
 echo "Spam score: {$score}" . PHP_EOL;
 ```
 
-[View the complete entry point](https://github.com/gacela-project/gacela-example/blob/main/comment-spam-score/app.php).
-
 ## Define the boundary
 
 Turn the caller's operation into a Facade method. Extend `AbstractFacade` and delegate the work through
@@ -66,7 +64,7 @@ final class CommentFacade extends AbstractFacade
 }
 ```
 
-[View the complete Facade](https://github.com/gacela-project/gacela-example/blob/main/comment-spam-score/src/Comment/CommentFacade.php).
+See [a Facade in a working application][facade-example].
 Keep this API small. Add a method because a real caller needs it, not because an internal service exposes it.
 
 ## Accessing the Facade from controllers and commands
@@ -100,3 +98,5 @@ framework creates the controller or command and constructor injection is not pra
 
 [Service Map](/docs/service-map) is the full reference: repeatable declarations, the `@method` DocBlock migration path,
 and resolution behavior.
+
+[facade-example]: https://github.com/gacela-project/symfony-gacela-example/blob/main/src/Product/ProductFacade.php

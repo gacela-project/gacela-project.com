@@ -90,5 +90,5 @@ Cycles are marked and cut. The command reports a broken graph instead of throwin
 
 ## Symfony integration
 
-In a Symfony app, the `gacela-project/symfony-bridge` package routes `#[Inject]` parameters through Gacela's container
-with a compiler pass. See [the Symfony bundle](/docs/framework-integration#the-inject-compiler-pass) for setup.
+In a Symfony app, the bundle that ships with Gacela routes `#[Inject]` parameters through Gacela's container with a
+compiler pass. See [the Symfony bundle](/docs/framework-integration#the-inject-compiler-pass) for setup.

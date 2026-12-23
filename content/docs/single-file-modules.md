@@ -135,9 +135,12 @@ Hello, Gacela!
 path. The four anonymous classes above share that file context. So the Facade resolves its Factory, and the Factory
 resolves the Provider and Config, as in a regular directory-based module.
 
+One context holds one class of each kind. Adding a second Factory to the same file throws. To replace the first, for
+example in a test, use `Gacela::overrideExistingResolvedClass()`. [since 2.9]
+
 ## Related resources
 
-- [Example project](https://github.com/gacela-project/gacela-example): A complete module example
+- [Symfony example](https://github.com/gacela-project/symfony-gacela-example): A complete module in a real application
 - [API skeleton](https://github.com/gacela-project/api-skeleton): A skeleton to build an API with Gacela
 - [Router](https://github.com/gacela-project/router): A minimalistic HTTP router
 - [Container](https://github.com/gacela-project/container): A minimalistic dependency container

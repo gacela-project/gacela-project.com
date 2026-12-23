@@ -87,6 +87,8 @@ Unlike a cast, a typed accessor throws when the value has the wrong type. `getFl
 value shapes, use the generic `get()`.
 :::
 
+`getAppRootDir()` returns the application root, for a setting that is a path inside the project.
+
 ## Use Config from the Factory
 
 The Factory passes typed settings to plain PHP services:
