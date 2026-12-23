@@ -23,10 +23,22 @@ process, and can also persist it to disk between runs.
 - **On-disk**: `ClassNamePhpCache`, `CustomServicesPhpCache`, and `MergedConfigCache` persist the same data in
   project-scoped PHP files. Filenames include a hash of the application root, so applications that share a cache
   directory never serve each other's data. Merged config files are also scoped by `APP_ENV`.
+- **Container plans**: with the file cache on, Gacela also saves how its containers build each class, in
+  `gacela-container-plans-{hash}.php`. The next process starts from that file instead of reading every constructor
+  again. A process writes it when it ends, only if it met a class the file did not have. An entry whose class file
+  changed is dropped, and `cache:clear` deletes the file. [since 2.8]
 
 Turn on and tune the file cache at bootstrap with `enableFileCache()`.
 [Bootstrap > File cache](/docs/bootstrap#file-cache) covers the API, how Gacela picks the cache directory, and the
 `GACELA_CACHE_DIR` environment variable.
+
+Cache files are PHP that Gacela runs, so it only reads the ones it can trust. A file that is a symlink, belongs to
+another user, or that another user could change is ignored. The default directory is open to its owner only. Run
+`cache:warm` as the user that serves the application. [since 2.9]
+
+A write that fails dispatches [`CacheWriteFailedEvent`](/docs/events#gacela-framework-event-cache) and shows in
+`doctor`. The container plans file is the exception: it fails silently, and the next process plans the classes again.
+[since 2.9]
 
 With the file cache on, the merged configuration **auto-warms on the first miss**. The first bootstrap persists the
 app- and environment-scoped merged-config file, and later bootstraps skip globbing and parsing config files. That layer

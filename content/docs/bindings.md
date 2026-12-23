@@ -351,6 +351,8 @@ Advanced integrations can call:
 - `provides()`, `taggedByKey()`, `taggedKeys()`, `lazy()`, and `createScope()`.
 - `writeCompiledCache()`, `writeCompiledFactories()`, `useCompiledFactories()`, and `compileReport()` for opt-in
   compiled constructor plans.
+- `forget($id)` to drop the instance built for an id and keep its registration, so the next `get()` builds it again.
+  [since 2.7.1]
 - `getStats()` for the legacy untyped array or `stats()` for the stable `ContainerStats` object.
 
 Compiled plans are off by default on purpose: in the 2.0 release tests, loading a 300-class plan file measured slower

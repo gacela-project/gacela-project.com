@@ -55,3 +55,46 @@ projectNamespaces
 # An invented module in the release notes, illustrating that resolver advice is
 # read from a file's tokens rather than from name similarity. Not API.
 WalletFacade
+
+# Internal: the base of the classes that find a module's Facade, Factory, Config
+# and Provider. The 2.4 notes name it to explain a fixed bug.
+AbstractClassResolver
+
+# A method of the internal `SuffixTypesBuilder`. A project calls
+# `addSuffixTypeFacade()`, which is documented.
+addFacade
+
+# Internal to the console commands. The 2.4 notes name it to explain a fixed
+# `doctor` message.
+AppModuleCreator
+
+# The dispatcher Gacela builds once a listener is registered. A project asks for
+# `EventDispatcherInterface` or installs its own, both on /docs/events.
+ConfigurableEventDispatcher
+
+# phpbench subjects in Gacela's own suite. Benchmarks do not ship to projects.
+EventDispatchBench
+ScopedCacheBench
+
+# Marked `@internal` upstream. An application injects the dispatcher instead.
+EventDispatchingCapabilities
+
+# Invented class names in the 2.6, 2.7 and 2.9 notes that illustrate a fixed bug.
+HttpClientFactory
+getPriceConfig
+LazySeq
+LazySeqConfig
+myvendor
+PriceConfig
+
+# phpbench words from the 2.4 notes, about how Gacela runs its own benchmarks.
+informational
+RetryThreshold
+setRetryLimit
+
+# What an unreadable `@method` docblock ends in. Resolving through docblocks is
+# deprecated, and /docs/service-map documents the attribute that replaces it.
+MissingClassDefinitionException
+
+# PHP's own error, not Gacela API. The notes name it for bugs that ended in one.
+TypeError

@@ -86,6 +86,11 @@ public function getUser(int $id): array
 
 A plain string with no placeholders ignores the arguments: every call shares one entry.
 
+## Measuring the hit rate [since 2.4]
+
+Listen to `CacheableHitEvent` and `CacheableMissEvent` to see whether the cache pays off. See the
+[event catalog](/docs/events#gacela-framework-event-attribute).
+
 ## Clearing the cache
 
 ```php
