@@ -37,8 +37,9 @@ Later calls within the TTL return the cached value without running the callback.
 2. Builds a cache key from the class, method, and arguments.
 3. Returns the cached value on hit, or runs the callback and stores the result on miss.
 
-By default, `cached()` infers the method name and arguments from the caller's stack frame. Pass them explicitly on
-performance-sensitive paths or for calls routed through a helper. See [Opting out of backtrace](#opting-out-of-backtrace).
+By default, `cached()` infers the method name and arguments from the caller's stack frame. It also finds them when you
+call it from a private helper [since 2.7] or inside a closure, such as one given to `array_map()` [since 2.9]. Pass them
+explicitly on performance-sensitive paths. See [Opting out of backtrace](#opting-out-of-backtrace).
 
 ::: tip Generic return type
 `cached()` is generic (`@template T`), so static analysis infers the return type from the callback. You need no
@@ -170,7 +171,6 @@ method (DB, HTTP), the cost is negligible. Pass `$method` and `$args` explicitly
 
 - The cached operation is very fast and the overhead matters.
 - The method takes very large arguments (frame-construction cost scales with argument count).
-- `cached()` is called from a private helper, not from the attributed method.
 
 ```php
 #[Cacheable(ttl: 3600)]
@@ -183,6 +183,10 @@ public function getUser(int $id): array
     );
 }
 ```
+
+::: warning Pass both or neither
+With `__METHOD__` and no `$args`, Gacela 2.9 stores one entry for every call: `getUser(2)` returns user 1.
+:::
 
 ## Caching `null`
 

@@ -35,6 +35,7 @@ It also registers the `#[Inject]` compiler pass, described below. And it resets 
 
 ```yaml [config/packages/gacela.yaml]
 gacela:
+    enabled: true
     app_root_dir: '%kernel.project_dir%'   # where gacela.php lives
     cache_dir: '%kernel.cache_dir%/gacela'
     file_cache: true

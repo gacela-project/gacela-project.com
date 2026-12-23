@@ -81,8 +81,9 @@ One `<crossModule>` element enables both halves:
 </plugins>
 ```
 
-A `<crossModule>` without a `rootNamespace` is a configuration error and stops the run. A rule that quietly does nothing
-is worse than no rule: it reads as a green check, and nothing tells you the boundary went unchecked.
+A `<crossModule>` without a `rootNamespace` is a configuration error and stops the run. So is a setting Gacela does not
+know, or a `modulePathSegments` that is not a positive number. [since 2.9] A rule that quietly does nothing is worse
+than no rule: it reads as a green check, and nothing tells you the boundary went unchecked.
 
 ### What it accepts
 
@@ -90,8 +91,8 @@ is worse than no rule: it reads as a green check, and nothing tells you the boun
   them are not checked. Matching respects namespace boundaries, so `App\Modules\Shared` does not exempt
   `App\Modules\SharedFoo`.
 - A **call** on a `*Facade` or a `*FacadeInterface` is allowed. Consumers type-hint the interface, and that is the same
-  sanctioned crossing. A **written reference** is allowed only for `*Facade`, because naming `SomeFacadeInterface::class`
-  is not a call through one.
+  sanctioned crossing. A **written reference** is allowed only for a class that extends `AbstractFacade`, whatever its
+  name [since 2.9], because naming `SomeFacadeInterface::class` is not a call through one.
 - A call on a class listed in `ignoreReceivers` is allowed, whatever module it belongs to. An interface or base class
   covers everything below it. Only the method-call rule reads the list. Prefer [`#[PublicApi]`](#publicapi) on a class
   you own, and keep the list for types you cannot annotate, such as a package's interface that a module implements.

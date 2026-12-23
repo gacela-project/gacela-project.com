@@ -213,6 +213,9 @@ return function (GacelaConfig $config) {
 `$container->get('logger')` resolves through `LoggerInterface::class`, so an alias has its target's lifetime. Here the
 target builds a new `FileLogger` on each resolution, so the two calls return different instances.
 
+An alias can point to another alias. A loop throws `AliasLoopException` at bootstrap and names the aliases in it.
+[since 2.9]
+
 ## Contextual Bindings
 
 ```php
@@ -374,11 +377,20 @@ The main [`Container`](/docs/bootstrap#gacela-container) implements PHP's `Array
 
 $container = Gacela::container();
 
-$container[LoggerInterface::class] = FileLogger::class; // assignment   → register a binding
-$logger = $container[LoggerInterface::class];           // offsetGet    → resolve the service
-isset($container[LoggerInterface::class]);              // offsetExists → can get() resolve it?
-unset($container[LoggerInterface::class]);              // offsetUnset  → remove the binding
+// set(): built on the first read, then shared
+$container[LoggerInterface::class] = static fn () => new FileLogger();
+
+// get(): resolve the service
+$logger = $container[LoggerInterface::class];
+
+// has(): can get() resolve it?
+isset($container[LoggerInterface::class]);
+
+// remove(): drop the service
+unset($container[LoggerInterface::class]);
 ```
+
+Assign a closure or an object. A class name is stored as text, and reading it returns that text.
 
 It is syntax only. In container 2.x, `has()` follows PSR-11 semantics: it returns true when `get()` can resolve the id,
 including an autowirable unregistered class. Use `provides()` when you need to know whether this container owns a

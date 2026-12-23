@@ -33,8 +33,9 @@ Turn on and tune the file cache at bootstrap with `enableFileCache()`.
 `GACELA_CACHE_DIR` environment variable.
 
 Cache files are PHP that Gacela runs, so it only reads the ones it can trust. A file that is a symlink, belongs to
-another user, or that another user could change is ignored. The default directory is open to its owner only. Run
-`cache:warm` as the user that serves the application. [since 2.9]
+another user, or that another user could change is ignored. A damaged class-name, package or attribute file is written
+again. The default directory is open to its owner only. Run `cache:warm` as the user that serves the application.
+[since 2.9]
 
 A write that fails dispatches [`CacheWriteFailedEvent`](/docs/events#gacela-framework-event-cache) and shows in
 `doctor`. The container plans file is the exception: it fails silently, and the next process plans the classes again.
@@ -53,6 +54,9 @@ The cache holds values, not how they were computed. A config file that reads `ge
 value it read, so a different `DB_HOST` on the next run is not seen until `cache:clear`. Read a value that changes per
 process in the bootstrap closure instead: `$config->addAppConfigKeyValue('db.host', getenv('DB_HOST'))` applies on top
 of the cached values on every bootstrap and is never cached itself.
+
+A configuration that holds a closure, or an object PHP cannot export, is not cached: Gacela reads the config files on
+every bootstrap. [since 2.7]
 
 Two settings change that. [since 2.6]
 

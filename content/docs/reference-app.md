@@ -60,11 +60,12 @@ answers for it. This shows that the base layer excludes the environment files th
 
 ## The harness
 
-Three test classes, each answering a different question:
+Four test classes, each answering a different question:
 
 | Test                                                                                                                                             | Asks                                                                                                                                                                                  |
 |--------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`InvoicingFlowTest`](https://github.com/gacela-project/gacela/blob/main/tests/Feature/ReferenceApp/InvoicingFlowTest.php)                       | Does the application work? One flow (register, issue, pay, report) run as a developer runs it and again as production in the EU region.                                                |
+| [`InvoicingSliceTest`](https://github.com/gacela-project/gacela/blob/main/tests/Feature/ReferenceApp/InvoicingSliceTest.php)                     | Can one module be tested alone? `Billing` with its neighbours replaced through [`bootstrapModule()`](/docs/testing#testing-one-module), and the modules it replaces are never built. |
 | [`InvoicingToolingTest`](https://github.com/gacela-project/gacela/blob/main/tests/Feature/ReferenceApp/InvoicingToolingTest.php)                 | Does the toolchain work on it? Every command Gacela ships, run against this application, asserting the exit code and one fact of the output.                                         |
 | [`ReferenceAppUsesEveryFeatureTest`](https://github.com/gacela-project/gacela/blob/main/tests/Feature/ReferenceApp/ReferenceAppUsesEveryFeatureTest.php) | Is it still a reference? Reflects `GacelaConfig`, the attributes, the traits and the command catalogue, and fails on anything the application does not use and has not explained. |
 

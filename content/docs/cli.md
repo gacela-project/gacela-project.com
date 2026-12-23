@@ -89,6 +89,9 @@ purpose: the scan enters every other directory. Assuming a project's `build/` or
 discovery starts silently missing them. An `appModulePaths` entry inside a skipped directory still works, because the
 scan never filters the configured root itself.
 
+A file that PHP cannot load, such as a class whose parent is missing, does not stop the commands. The scan skips it, and
+[`doctor`](#doctor) shows the error with its file and line. [since 2.9]
+
 ### `debug:modules`
 
 Walk every discovered module and inspect the constructor of each pillar (Facade, Factory, Config, Provider). It sits
@@ -152,7 +155,8 @@ vendor/bin/gacela debug:graph [<filter>] [-f|--format=text|mermaid|graphviz|json
   it with a filter argument: in a narrowed graph, a rule about a filtered-out module looks the same as a rule about a
   module that no longer exists.
 - `-c`, `--compare-to <graph.json>`: diff the current graph against saved JSON output. It writes only the diff, so it
-  refuses `--check`, `--rules` and `--allowed-cycles`: run the check as its own step. [since 2.7]
+  refuses `--check`, `--rules` and `--allowed-cycles`: run the check as its own step. [since 2.7] It also refuses
+  `--format` and `--json`, because the diff is always Markdown. [since 2.9]
 
 With `--check`, `--format=json` writes the findings as a report instead of lines, for a CI job that needs more than an
 exit code: undeclared cycles, stale allow-list entries, forbidden dependencies and unknown rule namespaces. [since 2.2]
@@ -249,17 +253,19 @@ vendor/bin/gacela cache:warm [-c|--clear] [-a|--attributes]
 
 - `-c`, `--clear`: clear the existing cache before warming (the same as running `cache:clear` first)
 - `-a`, `--attributes`: pre-scan and cache `#[ServiceMap]` attributes, and store the `#[Plugin]`, `#[Tag]` and
-  `#[AsListener]` members [since 2.5]
+  `#[AsListener]` members [since 2.5]. With the file cache off it writes nothing, and says so. [since 2.9]
 
 `cache:warm` batches file writes with `AbstractPhpFileCache::beginBatch()` / `commitBatch()` and flushes with an atomic
 `rename()`. One write replaces the old _N modules × 4 resolvers_ full-file rewrites.
 
 **Exit code.** As of 2.1 the command exits non-zero when module discovery fails or any module fails to warm, so a broken
-deploy step does not show green. Before, it always exited `0` and printed the failures as warnings. It writes the merged
-configuration cache only when the file cache is enabled.
+deploy step does not show green. Before, it always exited `0` and printed the failures as warnings. It also exits
+non-zero, and names the file, when it cannot write a cache file. [since 2.9] It writes the merged configuration cache
+only when the file cache is enabled.
 
-When it writes no merged configuration cache, it says why: a config source changed in the same second, or the cache
-directory is not writable. The next bootstrap writes it. [since 2.6]
+When it writes no merged configuration cache, it says why. [since 2.6] A config source may have changed in the same
+second: the next bootstrap then writes it. Or the configuration holds a value that
+[cannot be cached](/docs/caching#layer-1-framework-resolution-cache), such as a closure.
 
 ### `cache:clear`
 
@@ -269,8 +275,12 @@ Remove every Gacela cache file.
 vendor/bin/gacela cache:clear
 ```
 
-It clears the project's class-name, custom-service and merged-config cache files, the cacheable-method entries, and the
-container's in-process reflection memos.
+It clears the project's class-name, custom-service, merged-config, container-plan, discovered-package and attribute
+cache files, and the container's in-process reflection memos. It exits `1` and names each file it could not remove.
+[since 2.9]
+
+It does not touch the results of [`#[Cacheable]`](/docs/cacheable-methods#clearing-the-cache) methods. With a shared
+backend such as Redis, clear those with `clearMethodCache()`.
 
 ## Configuration health
 
@@ -312,7 +322,7 @@ Check the current Gacela configuration for errors and best practices.
 vendor/bin/gacela validate:config [--strict] [--format=text|json] [-j|--json]
 ```
 
-- Warns when `gacela.php` is missing.
+- Accepts a project without `gacela.php`: the file is optional.
 - Walks every registered binding and warns on a type mismatch, with the expected interface or class, the actual type
   chain, and a hint on the fix.
 - Checks interface-keyed bindings too (they used to be skipped).
@@ -390,7 +400,8 @@ Generate a `Facade`, `Factory`, `Config`, `Provider`, or any combination of them
 vendor/bin/gacela make:file [-s|--short-name] [-f|--force] [--dry-run] <path> <filenames>...
 ```
 
-- `path`: file path, for example `App/TestModule/TestSubModule`
+- `path`: file path, for example `App/TestModule/TestSubModule`. A namespace works too: `'App\TestModule'`, with or
+  without a leading backslash. Quote it, or the shell drops the backslashes. [since 2.9]
 - `filenames`: any combination of `facade`, `factory`, `config`, `provider`
 - `-s`, `--short-name`: drop the module prefix from the generated class name
 - `-f`, `--force`: replace files that already exist [since 2.3]
@@ -416,6 +427,7 @@ Generate a full module: `Facade`, `Factory`, `Config`, and `Provider`.
 vendor/bin/gacela make:module [-s|--short-name] [-t|--template=basic|service|minimal] [--minimal] [--with-tests] [-f|--force] [--dry-run] <path>
 ```
 
+- `path`: as in [`make:file`](#make-file)
 - `-s`, `--short-name`: drop the module prefix from the generated class name
 - `-t`, `--template`: `basic` (four pillars), `service` (four pillars plus a wired Domain service), or `minimal` (Facade
   and Factory only).
@@ -467,8 +479,9 @@ vendor/bin/gacela ide:meta [--dry-run]
 
 - `--dry-run`: report what would change, write nothing
 
-It writes `.phpstorm.meta.php/gacela.meta.php`. The directory form is on purpose: a project with a hand-written
-`.phpstorm.meta.php` file keeps it.
+It writes `.phpstorm.meta.php/gacela.meta.php`. PhpStorm reads every file in that directory, so your own metadata can
+sit beside it. A project where `.phpstorm.meta.php` is still a single file must move it into the directory first: the
+command says so, writes nothing and exits `1`.
 
 An id that two Providers register with different types is **listed, not written**. The editor map covers the whole
 application, while `getProvidedDependency()` reads the calling module's container, so there is no single answer to
@@ -483,18 +496,23 @@ Write the immutable class for every data shape declared with
 [`declareDtoSchema()`](/docs/dto-schema): typed getters, `with*()` copies, `toArray()` and `fromArray()`.
 
 ```bash
-vendor/bin/gacela dto:generate [--dry-run] [--check]
+vendor/bin/gacela dto:generate [--dry-run] [--check] [--force]
 ```
 
 - `--dry-run`: report what would change, write nothing
 - `--check`: like `--dry-run`, and exit non-zero when a class would be written
+- `--force`: also replace a class that `dto:generate` did not write [since 2.9]
 
 Unlike `make:*`, this generates a **derived** file, not a starting point. The declaration is the source of truth and
 the class is regenerated from it, so nobody edits the result. Regenerating an unchanged declaration gives a
 byte-identical file.
 
-The command places each class through the project's own `psr-4` autoload map, longest matching prefix first. When no
-prefix covers a shape's namespace, it reports the shape and exits non-zero instead of writing it somewhere else.
+It leaves a class you wrote yourself alone. When one is in the way, the command names it, writes nothing there and exits
+`1`, also with `--dry-run` and `--check`. [since 2.9]
+
+The command places each class through the project's own `psr-4` autoload map, longest matching prefix first. For a
+prefix with several directories it uses the first. [since 2.9] When no prefix covers a shape's namespace, it
+reports the shape and exits non-zero instead of writing it somewhere else.
 
 Run `--check` in CI to fail on a declaration nobody regenerated. See [DTO schema](/docs/dto-schema) for the
 declaration syntax and the shape of the generated class.
@@ -513,6 +531,9 @@ vendor/bin/gacela migrate:service-map [<filter>] [--dry-run]
 - `filter`: only files whose path contains this text
 - `--dry-run`: report what would change and write nothing
 
+It needs `nikic/php-parser` 5, which PHPUnit 11 and later install. Otherwise, run
+`composer require --dev nikic/php-parser`.
+
 The command adds only the attribute and, when missing, its import. Nothing else in the file moves, and a second run
 changes nothing. It leaves alone an accessor whose `@method` type is not a single class name (`A|B`, `?A`, `array<A>`,
-`self`).
+`self`). It also leaves alone a file with several namespaces. [since 2.9]
