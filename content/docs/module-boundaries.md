@@ -19,9 +19,10 @@ check needs your root namespace.
 
 It comes in **two halves**. Enable them together.
 
-The first matches the module names a source *writes*: a `new`, a static call, a class constant, a static property. The
-second, new in 2.1, resolves the receiver of a method call by **type**. Once dependencies go through Providers and
-constructors, that is how code crosses a boundary:
+The first matches the module names a source *writes*: a `new`, a static call, a class constant, a static property, and
+`extends`, `implements`, trait use, attributes, `instanceof` and `catch` [since 2.9]. The second, new in 2.1, resolves
+the receiver of a method call by **type**. Once dependencies go through Providers and constructors, that is how code
+crosses a boundary:
 
 ```php
 public function __construct(

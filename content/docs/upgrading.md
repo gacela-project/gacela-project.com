@@ -269,7 +269,7 @@ that the [Symfony bundle and the Laravel bridge](/docs/long-running-runtimes) do
 composer require gacela-project/gacela:^2.9
 ```
 
-Coming from 2.6 or later, check these behaviour changes:
+`gacela-project/container` is now `^2.3`. Coming from 2.6 or later, check these behaviour changes:
 
 - **The file cache moved.** `enableFileCache()` without a directory now writes to `.gacela/cache` in the application
   root, not to the system temp directory. Add `.gacela/` to `.gitignore`, and let the application user write there or
@@ -283,3 +283,8 @@ Coming from 2.6 or later, check these behaviour changes:
 - **Several `addAppConfig()` calls merge layer by layer.** A later call's base file no longer overrides an earlier
   call's environment or local file. [since 2.7]
 - **`make()` with a parameter name the constructor does not have throws**, instead of ignoring it. [since 2.8]
+- **A constructor parameter typed as a `singleton()` or `#[Singleton]` service gets the shared instance** in a root
+  container too. [since 2.8]
+- **`debug:graph --compare-to` refuses options it used to ignore**: `--check`, `--rules` and `--allowed-cycles`
+  [since 2.7], `--format` and `--json` [since 2.9]. Run each check as its own step.
+- **A DTO shape whose property names differ only in case is refused** at bootstrap. [since 2.7]

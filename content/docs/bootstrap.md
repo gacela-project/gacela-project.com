@@ -192,8 +192,8 @@ return static function (GacelaConfig $config): void {
 
 ## Runtime access
 
-Three entry points work only after `Gacela::bootstrap()` has run: `Gacela::rootDir()`, `Gacela::container()` and
-`Config::getInstance()`. Before that, each throws `Gacela\Framework\Exception\GacelaNotBootstrappedException` with
+Five entry points work only after `Gacela::bootstrap()` has run: `Gacela::rootDir()`, `Gacela::container()`,
+`Gacela::get()`, `Gacela::getRequired()` and `Config::getInstance()`. Before that, each throws `Gacela\Framework\Exception\GacelaNotBootstrappedException` with
 the message `Did you forget to call Gacela::bootstrap()?`.
 
 ```php
@@ -207,8 +207,9 @@ try {
 ```
 
 Catch it to degrade gracefully. `debug:dependencies` does this when asked about a project that never bootstrapped.
-`Config::getInstance()` joined the other two in 2.3. Before that, it threw a bare `RuntimeException` naming an
-internal method, so a handler written for exactly this condition missed the most common case.
+`Config::getInstance()` joined in 2.3. Before that, it threw a bare `RuntimeException` naming an
+internal method, so a handler written for exactly this condition missed the most common case. `Gacela::get()` and
+`Gacela::getRequired()` joined in 2.9.
 
 ### Gacela::rootDir ()
 
