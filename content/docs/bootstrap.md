@@ -219,6 +219,10 @@ Returns the application root passed to `bootstrap()`.
 
 Returns a registered service or `null` when it is missing.
 
+It keeps one instance per id, factory services included, until `Gacela::resetRequestState()`. The same goes for
+`getRequired()`. For a new instance each time, read a factory service through `Gacela::container()->get()`, or through
+`getProvidedDependency()` in a module Factory.
+
 ### Gacela::getRequired (string::class)
 
 Returns a registered service or throws `ServiceNotFoundException`. The error includes close-name suggestions.

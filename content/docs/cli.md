@@ -20,6 +20,27 @@ root. Like other Composer tools, it works from anywhere in the tree. `gacela.php
 directory always resolve against the project root, never against the directory you run from. Before 2.1 the command
 looked only in the working directory, and failed after a single `cd src`.
 
+## Tab completion and suggestions [since 2.9]
+
+Press Tab to complete command names, module names, config keys, pillar kinds and template names. For the current Bash
+session:
+
+```bash
+eval "$(vendor/bin/gacela completion bash)"
+```
+
+`vendor/bin/gacela completion --help` prints the permanent setup for Bash, Zsh and Fish.
+
+A name with a typo gets the closest matches. It works for module names in `list:modules`, `debug:module`,
+`debug:modules`, `debug:graph` and `doctor`, for keys in `debug:config`, and for paths in `make:module` and `make:file`:
+
+```text
+$ vendor/bin/gacela debug:module Blogg
+No module matches "Blogg".
+Did you mean?
+  - Blog
+```
+
 ## Project setup
 
 ### `init`
@@ -270,6 +291,13 @@ vendor/bin/gacela doctor [<filter>] [--strict] [--only-problems] [--format=text|
 - `--only-problems`: report only the checks that found something.
 - `--format`: `text` (default) or `json`.
 - `-j`, `--json`: shorthand for `--format=json`.
+
+Every run says what it looked at: the paths it scanned, any configured path that is not a directory, and the filter
+with the number of modules it matched. JSON has the same facts as `scanned`, `unscanned`, `filter` and `modules`, so a
+CI job can tell "all checks passed" from "found no modules to check". [since 2.4]
+
+`gacela.php` is optional. When it is missing, `doctor` says so and names the directory where it looked. The exit code
+stays the same. [since 2.9]
 
 The staleness check also covers the **merged configuration cache**. It compares it against every file `ConfigLoader`
 would read: base patterns, environment patterns and local overrides. A cache written by `cache:warm` keeps serving old

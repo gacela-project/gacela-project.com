@@ -133,13 +133,24 @@ The high-level events of a bootstrap, in the order you meet them.
 
 ### `Gacela\Framework\Event\Cache`
 
-| Event               | Dispatched when                         | Accessors                                                         |
-|---------------------|-----------------------------------------|-------------------------------------------------------------------|
-| `CacheClearedEvent` | a cache file is removed (`cache:clear`) | `cacheFile(): string`                                             |
-| `CacheWarmedEvent`  | `cache:warm` finishes                   | `moduleCount(): int`, `failedCount(): int`, `skippedCount(): int` |
+| Event                   | Dispatched when                            | Accessors                                                         |
+|-------------------------|--------------------------------------------|-------------------------------------------------------------------|
+| `CacheClearedEvent`     | a cache file is removed (`cache:clear`)    | `cacheFile(): string`                                             |
+| `CacheWarmedEvent`      | `cache:warm` finishes                      | `moduleCount(): int`, `failedCount(): int`, `skippedCount(): int` |
+| `CacheWriteFailedEvent` | a cache file cannot be written [since 2.9] | `cacheFile(): string`                                             |
 
 `failedCount()` counts pillar classes found but not resolved. `skippedCount()` counts pillars a module does not contain,
 which is a valid module shape. Alert on failures, not on skips.
+
+### `Gacela\Framework\Event\Attribute` [since 2.4]
+
+| Event                | Dispatched when                                                             | Accessors                                                                                                                                  |
+|----------------------|-----------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|
+| `CacheableHitEvent`  | a [`#[Cacheable]`](/docs/cacheable-methods) method is answered from storage | `className(): string`, `method(): string`, `cacheKey(): string`                                                                            |
+| `CacheableMissEvent` | a `#[Cacheable]` method runs its callback                                   | `className(): string`, `method(): string`, `cacheKey(): string`, `computeNanoseconds(): int`, `computeMilliseconds(): float`, `ttl(): int` |
+
+Count both to get the hit rate of a method. The miss also says how long the callback took, without the time to store
+the result. When nothing listens, Gacela does not create these events.
 
 ## Recipes
 
@@ -270,6 +281,26 @@ every dispatch site allocates its event. For a narrower answer, implement Gacela
 A supplied dispatcher composes with the listeners registered beside it. The configured listeners run first, in
 registration order. Then your dispatcher gets the event if its `hasListeners()` says yes. [since 2.4]
 
+For the other direction, a library that asks for a PSR-14 dispatcher, wrap Gacela's in `Psr14EventDispatcher`: [since 2.4]
+
+```php
+use Gacela\Framework\AbstractFactory;
+use Gacela\Framework\Event\Dispatcher\EventDispatcherInterface;
+use Gacela\Framework\Event\Dispatcher\Psr14EventDispatcher;
+
+final class ReportingFactory extends AbstractFactory
+{
+    public function createLibrary(): SomeLibrary
+    {
+        return new SomeLibrary(new Psr14EventDispatcher(
+            $this->getProvidedDependency(EventDispatcherInterface::class),
+        ));
+    }
+}
+```
+
+It returns the event, as PSR-14 requires, and does not dispatch one that arrives already stopped.
+
 Return `false` from `hasListeners()` for the event classes you do not care about, and the framework skips allocating
 them. That keeps the resolution hot path cheap.
 
@@ -280,7 +311,7 @@ would build, and Gacela does not build this one. Use `setEventDispatcher()` when
 ## See also
 
 - [Testing](/docs/testing): `GacelaTestCase` records these events and turns them into assertions
-  (`assertServiceResolved()`, `assertBindingRegistered()`).
+  (`assertEventDispatched()`, `assertServiceResolved()`, `assertBindingRegistered()`).
 - [Module Customization](/docs/customization#lifecycle-listeners): where listeners fit among the other `gacela.php`
   hooks.
 - [Bootstrap](/docs/bootstrap): the full `GacelaConfig` surface.

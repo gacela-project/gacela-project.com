@@ -67,6 +67,9 @@ Or run the CLI:
 vendor/bin/gacela doctor
 ```
 
+A check that cannot be built is reported as unhealthy, and the other checks still run. [since 2.9] The same goes for a
+class that does not implement `ModuleHealthCheckInterface`: the report names `HealthCheckNotResolvableException`.
+
 Pass an optional namespace filter to limit the module checks. In CI, use `vendor/bin/gacela doctor --strict` so
 warnings also produce a failing exit code.
 
@@ -134,8 +137,8 @@ $report->toArray();
 
 - **Be fast**: finish each check in under a second. Prefer a quick ping (`SELECT 1`) over a full query.
 - **Include metadata**: latency, error codes and retry counts help diagnose problems.
-- **Let exceptions propagate**: `HealthChecker` converts any `Throwable` into an `unhealthy` result with exception,
-  file, and line metadata.
+- **Let exceptions propagate**: `HealthChecker` converts any `Throwable` into an `unhealthy` result with its message, and
+  its class as `exception` metadata. It leaves out the file and line. [since 2.9]
 - **Pick the right level**: keep `unhealthy` for real outages. Use `degraded` for slow but working.
 
 ## API reference

@@ -42,7 +42,8 @@ Gacela::bootstrap(__DIR__, function (GacelaConfig $config) {
 ```
 
 A plugin class must be invokable. Gacela resolves its dependencies automatically, as long as you define them as
-[bindings](/docs/bindings). The same applies to a callable's arguments.
+[bindings](/docs/bindings). The same applies to a callable's arguments. The callable can also be the name of a function,
+and a plugin that is missing or cannot be called throws `PluginException` with its name. [since 2.9]
 
 For example, `ApiRoutesPlugin` in its own file:
 

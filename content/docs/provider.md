@@ -128,6 +128,23 @@ final class SalesProvider extends AbstractProvider
 
 `provideModuleDependencies()` is not abstract, so a Provider can be attribute-only or mix both styles.
 
+A provided method builds the service. It must not ask the container for the id it declares: that throws
+`CircularProvidesException`, which names the Provider, the method and the id. A loop through several ids names each
+step. [since 2.4]
+
+### Optional dependencies
+
+An id that nothing provides is usually a typo. `getProvidedDependency()` returns `null` for it and raises a deprecation
+notice with the closest ids; from 3.0 it throws. When a dependency really is optional, say so by registering the `null`:
+[since 2.9]
+
+```php
+public function provideModuleDependencies(Container $container): void
+{
+    $container->set('TRACER', null);
+}
+```
+
 ### Mixing with `provideModuleDependencies()`
 
 You can use attributes alongside the traditional method. Attribute services are registered first, then

@@ -44,8 +44,10 @@ leaks between tests.
 | `bootstrapGacelaWithConfig(string $appRootDir, array $configKeyValues)` | Bootstrap with the given config key-values in one call (calls `addAppConfigKeyValues()` internally). The most common override in tests                                         |
 | `recordedGacelaEvents()`                                                | All `GacelaEventInterface` events recorded since the last bootstrap, in dispatch order                                                                                         |
 | `recordedGacelaEventsOf(string $eventClass)`                            | The recorded events of one type, in dispatch order                                                                                                                             |
+| `assertEventDispatched(string $eventClass)`                             | Assert an event was dispatched since the last bootstrap, yours or Gacela's. A parent class or interface matches everything below it [since 2.4]                                |
 | `assertServiceResolved(string $serviceId)`                              | Assert the container instantiated the given service id since the last bootstrap                                                                                                |
 | `assertBindingRegistered(string $id)`                                   | Assert a binding, alias or contextual binding was registered under the given id since the last bootstrap                                                                       |
+| `failureMessageOf(Closure $assertion)`                                  | Return the message of an assertion you expect to fail, to test your own assertion helpers. Fails when the assertion passes [since 2.5]                                         |
 
 ::: tip Event-backed assertions
 `assertServiceResolved()` and `assertBindingRegistered()` read Gacela's own lifecycle events (`ServiceResolvedEvent`
