@@ -1,6 +1,6 @@
 ---
 title: Upgrading Gacela
-description: Move from 1.21 to 2.0, then through 2.1 to 2.6: PHP and container requirements, removed APIs, declared service accessors, and what to verify.
+description: Move from 1.21 to 2.0, then through 2.1 to 2.9: PHP and container requirements, removed APIs, declared service accessors, and what to verify.
 ---
 
 # Upgrading Gacela
@@ -262,3 +262,29 @@ that the [Symfony bundle and the Laravel bridge](/docs/long-running-runtimes) do
 `gacela.php` never declared now names the [`#[Plugin]`](/docs/extensions#plugin-stacks) classes waiting for it. The
 `gacela.suffixExtends` [rule](/docs/static-analysis#what-is-checked) reports less: it checks a `*Factory`, `*Config` or
 `*Provider` only in a namespace that has a Facade.
+
+## Moving on to 2.9
+
+```bash
+composer require gacela-project/gacela:^2.9
+```
+
+`gacela-project/container` is now `^2.3`. Coming from 2.6 or later, check these behaviour changes:
+
+- **The file cache moved.** `enableFileCache()` without a directory now writes to `.gacela/cache` in the application
+  root, not to the system temp directory. Add `.gacela/` to `.gitignore`, and let the application user write there or
+  set `GACELA_CACHE_DIR`. Gacela ignores a cache file that belongs to another user or that another user could change,
+  so run `cache:warm` as the user that serves the application.
+- **`Gacela::get()` and `getRequired()` before `Gacela::bootstrap()` throw** `GacelaNotBootstrappedException`.
+- **`getProvidedDependency()` for an id nothing provides raises a deprecation notice.** It still returns `null`, and
+  will throw in 3.0. For an optional dependency, register the `null` in the Provider: `$container->set('id', null)`.
+- **The cross-module rules check more places**: `extends`, `implements`, trait use, attributes, `instanceof` and
+  `catch`. If you turned them on, existing code may get new findings.
+- **Several `addAppConfig()` calls merge layer by layer.** A later call's base file no longer overrides an earlier
+  call's environment or local file. [since 2.7]
+- **`make()` with a parameter name the constructor does not have throws**, instead of ignoring it. [since 2.8]
+- **A constructor parameter typed as a `singleton()` or `#[Singleton]` service gets the shared instance** in a root
+  container too. [since 2.8]
+- **`debug:graph --compare-to` refuses options it used to ignore**: `--check`, `--rules` and `--allowed-cycles`
+  [since 2.7], `--format` and `--json` [since 2.9]. Run each check as its own step.
+- **A DTO shape whose property names differ only in case is refused** at bootstrap. [since 2.7]

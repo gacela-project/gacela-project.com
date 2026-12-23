@@ -66,8 +66,8 @@ cover deeper wiring:
 ### File cache
 
 ```php
-enableFileCache(?string $dir = null);             // default: system temp directory
-setFileCache(bool $enabled, ?string $dir = null); // default: system temp directory
+enableFileCache(?string $dir = null);             // default: .gacela/cache in the application root
+setFileCache(bool $enabled, ?string $dir = null); // default: .gacela/cache in the application root
 ```
 
 The file cache is off by default. Enable it in production to keep resolved class names and merged configuration
@@ -75,7 +75,7 @@ between requests.
 
 A configured directory is relative to the application root. Even a leading `/` stays under the app; use
 `GACELA_CACHE_DIR` for an external absolute path. Cache filenames include a hash of the application root, so several
-applications can safely share the default system temporary directory.
+applications can share one external directory. Add `.gacela/` to `.gitignore`.
 
 ```php
 <?php # gacela.php
@@ -192,8 +192,8 @@ return static function (GacelaConfig $config): void {
 
 ## Runtime access
 
-Three entry points work only after `Gacela::bootstrap()` has run: `Gacela::rootDir()`, `Gacela::container()` and
-`Config::getInstance()`. Before that, each throws `Gacela\Framework\Exception\GacelaNotBootstrappedException` with
+Five entry points work only after `Gacela::bootstrap()` has run: `Gacela::rootDir()`, `Gacela::container()`,
+`Gacela::get()`, `Gacela::getRequired()` and `Config::getInstance()`. Before that, each throws `Gacela\Framework\Exception\GacelaNotBootstrappedException` with
 the message `Did you forget to call Gacela::bootstrap()?`.
 
 ```php
@@ -207,8 +207,9 @@ try {
 ```
 
 Catch it to degrade gracefully. `debug:dependencies` does this when asked about a project that never bootstrapped.
-`Config::getInstance()` joined the other two in 2.3. Before that, it threw a bare `RuntimeException` naming an
-internal method, so a handler written for exactly this condition missed the most common case.
+`Config::getInstance()` joined in 2.3. Before that, it threw a bare `RuntimeException` naming an
+internal method, so a handler written for exactly this condition missed the most common case. `Gacela::get()` and
+`Gacela::getRequired()` joined in 2.9.
 
 ### Gacela::rootDir ()
 
