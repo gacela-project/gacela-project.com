@@ -271,6 +271,10 @@ composer require gacela-project/gacela:^2.9
 
 `gacela-project/container` is now `^2.3`. Coming from 2.6 or later, check these behaviour changes:
 
+- **With the file cache on, use `gacela-project/container` 2.3.1 or later.** 2.3.0 breaks an application that has an
+  object as the default value of a constructor parameter, such as `Money $price = new Money(5)`. The first request
+  works, and every later one fails with `Call to undefined method Money::__set_state()`. To fix it, run
+  `composer update gacela-project/container`: the next request replaces the damaged cache file. [since 2.8]
 - **The file cache moved.** `enableFileCache()` without a directory now writes to `.gacela/cache` in the application
   root, not to the system temp directory. Add `.gacela/` to `.gitignore`, and let the application user write there or
   set `GACELA_CACHE_DIR`. Gacela ignores a cache file that belongs to another user or that another user could change,
