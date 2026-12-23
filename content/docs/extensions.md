@@ -287,8 +287,9 @@ return function (GacelaConfig $config) {
 };
 ```
 
-Asking for a key nobody registered throws an `OutOfBoundsException` that lists the known keys. A key whose class does
-not exist throws a `HandlerRegistryException` that names both. [since 2.9]
+Asking for a key nobody registered throws an `OutOfBoundsException` that lists the known keys.
+
+A key whose class does not exist throws a `HandlerRegistryException` that names both. [since 2.9]
 
 ## Health Check Registration
 

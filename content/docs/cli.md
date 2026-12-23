@@ -263,8 +263,9 @@ deploy step does not show green. Before, it always exited `0` and printed the fa
 non-zero, and names the file, when it cannot write a cache file. [since 2.9] It writes the merged configuration cache
 only when the file cache is enabled.
 
-When it writes no merged configuration cache, it says why: a config source changed in the same second, or the cache
-directory is not writable. The next bootstrap writes it. [since 2.6]
+When it writes no merged configuration cache, it says why. [since 2.6] A config source may have changed in the same
+second: the next bootstrap then writes it. Or the configuration holds a value that
+[cannot be cached](/docs/caching#layer-1-framework-resolution-cache), such as a closure.
 
 ### `cache:clear`
 
@@ -275,8 +276,11 @@ vendor/bin/gacela cache:clear
 ```
 
 It clears the project's class-name, custom-service, merged-config, container-plan, discovered-package and attribute
-cache files, the cacheable-method entries, and the container's in-process reflection memos. It exits `1` and names each
-file it could not remove. [since 2.9]
+cache files, and the container's in-process reflection memos. It exits `1` and names each file it could not remove.
+[since 2.9]
+
+It does not touch the results of [`#[Cacheable]`](/docs/cacheable-methods#clearing-the-cache) methods. With a shared
+backend such as Redis, clear those with `clearMethodCache()`.
 
 ## Configuration health
 
@@ -506,8 +510,8 @@ byte-identical file.
 It leaves a class you wrote yourself alone. When one is in the way, the command names it, writes nothing there and exits
 `1`, also with `--dry-run` and `--check`. [since 2.9]
 
-The command places each class through the project's own `psr-4` autoload map, longest matching prefix first. A prefix
-with several directories uses the first, as Composer does. [since 2.9] When no prefix covers a shape's namespace, it
+The command places each class through the project's own `psr-4` autoload map, longest matching prefix first. For a
+prefix with several directories it uses the first. [since 2.9] When no prefix covers a shape's namespace, it
 reports the shape and exits non-zero instead of writing it somewhere else.
 
 Run `--check` in CI to fail on a declaration nobody regenerated. See [DTO schema](/docs/dto-schema) for the
@@ -527,8 +531,9 @@ vendor/bin/gacela migrate:service-map [<filter>] [--dry-run]
 - `filter`: only files whose path contains this text
 - `--dry-run`: report what would change and write nothing
 
-It needs `nikic/php-parser` 5. PHPUnit installs it. Without PHPUnit, run `composer require --dev nikic/php-parser`.
+It needs `nikic/php-parser` 5, which PHPUnit 11 and later install. Otherwise, run
+`composer require --dev nikic/php-parser`.
 
 The command adds only the attribute and, when missing, its import. Nothing else in the file moves, and a second run
 changes nothing. It leaves alone an accessor whose `@method` type is not a single class name (`A|B`, `?A`, `array<A>`,
-`self`), and a file with several namespaces. [since 2.9]
+`self`). It also leaves alone a file with several namespaces. [since 2.9]
