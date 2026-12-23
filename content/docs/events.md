@@ -281,7 +281,15 @@ every dispatch site allocates its event. For a narrower answer, implement Gacela
 A supplied dispatcher composes with the listeners registered beside it. The configured listeners run first, in
 registration order. Then your dispatcher gets the event if its `hasListeners()` says yes. [since 2.4]
 
-For the other direction, a library that asks for a PSR-14 dispatcher, wrap Gacela's in `Psr14EventDispatcher`: [since 2.4]
+Return `false` from `hasListeners()` for the event classes you do not care about, and the framework skips allocating
+them. That keeps the resolution hot path cheap.
+
+A supplied dispatcher **takes precedence over `disableEventListeners()`**. That switch governs the dispatcher Gacela
+would build, and Gacela does not build this one. Use `setEventDispatcher()` when the events should leave Gacela, and
+[`disableEventListeners()`](#disabling-events) when they should not happen at all.
+
+For the other direction, a library that asks for a PSR-14 dispatcher, wrap Gacela's in `Psr14EventDispatcher`:
+[since 2.4]
 
 ```php
 use Gacela\Framework\AbstractFactory;
@@ -300,13 +308,6 @@ final class ReportingFactory extends AbstractFactory
 ```
 
 It returns the event, as PSR-14 requires, and does not dispatch one that arrives already stopped.
-
-Return `false` from `hasListeners()` for the event classes you do not care about, and the framework skips allocating
-them. That keeps the resolution hot path cheap.
-
-A supplied dispatcher **takes precedence over `disableEventListeners()`**. That switch governs the dispatcher Gacela
-would build, and Gacela does not build this one. Use `setEventDispatcher()` when the events should leave Gacela, and
-[`disableEventListeners()`](#disabling-events) when they should not happen at all.
 
 ## See also
 

@@ -33,8 +33,12 @@ Turn on and tune the file cache at bootstrap with `enableFileCache()`.
 `GACELA_CACHE_DIR` environment variable.
 
 Cache files are PHP that Gacela runs, so it only reads the ones it can trust. A file that is a symlink, belongs to
-another user, or that another user could change is ignored. The default directory is open to its owner only. Run `cache:warm` as the user that serves the application. A write that fails dispatches
-[`CacheWriteFailedEvent`](/docs/events#gacela-framework-event-cache) and shows in `doctor`. [since 2.9]
+another user, or that another user could change is ignored. The default directory is open to its owner only. Run
+`cache:warm` as the user that serves the application. [since 2.9]
+
+A write that fails dispatches [`CacheWriteFailedEvent`](/docs/events#gacela-framework-event-cache) and shows in
+`doctor`. The container plans file is the exception: it fails silently, and the next process plans the classes again.
+[since 2.9]
 
 With the file cache on, the merged configuration **auto-warms on the first miss**. The first bootstrap persists the
 app- and environment-scoped merged-config file, and later bootstraps skip globbing and parsing config files. That layer

@@ -68,7 +68,7 @@ addFacade
 # `doctor` message.
 AppModuleCreator
 
-# The dispatcher Gacela builds by default. A project asks for
+# The dispatcher Gacela builds once a listener is registered. A project asks for
 # `EventDispatcherInterface` or installs its own, both on /docs/events.
 ConfigurableEventDispatcher
 

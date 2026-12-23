@@ -296,8 +296,8 @@ Every run says what it looked at: the paths it scanned, any configured path that
 with the number of modules it matched. JSON has the same facts as `scanned`, `unscanned`, `filter` and `modules`, so a
 CI job can tell "all checks passed" from "found no modules to check". [since 2.4]
 
-`gacela.php` is optional. When it is missing, `doctor` says so and names the directory where it looked. The exit code
-stays the same. [since 2.9]
+`gacela.php` is optional. When it is missing, the text output says so and names the directory where it looked. The exit
+code stays the same. [since 2.9]
 
 The staleness check also covers the **merged configuration cache**. It compares it against every file `ConfigLoader`
 would read: base patterns, environment patterns and local overrides. A cache written by `cache:warm` keeps serving old

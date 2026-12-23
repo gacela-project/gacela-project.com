@@ -61,8 +61,8 @@ services:
             modulePathSegments: 1
             sharedNamespaces:
                 - App\Modules\Shared
-            ignoreReceivers:          # optional classes that any module may call [since 2.4]
-                - Money\Money
+            ignoreReceivers:          # optional types that any module may call
+                - App\Modules\Shop\GlobalEnvironmentInterface
 ```
 
 ### Psalm [since 2.1]
@@ -75,7 +75,7 @@ One `<crossModule>` element enables both halves:
   <pluginClass class="Gacela\Psalm\Plugin">
     <crossModule rootNamespace="App\Modules" modulePathSegments="1">
       <sharedNamespace>App\Modules\Shared</sharedNamespace>
-      <ignoreReceiver>Money\Money</ignoreReceiver>
+      <ignoreReceiver>App\Modules\Shop\GlobalEnvironmentInterface</ignoreReceiver>
     </crossModule>
   </pluginClass>
 </plugins>
@@ -93,8 +93,9 @@ is worse than no rule: it reads as a green check, and nothing tells you the boun
   sanctioned crossing. A **written reference** is allowed only for `*Facade`, because naming `SomeFacadeInterface::class`
   is not a call through one.
 - A call on a class listed in `ignoreReceivers` is allowed, whatever module it belongs to. An interface or base class
-  covers everything below it. Only the method-call rule reads the list. Use it for third-party types; for a class of
-  your own, prefer [`#[PublicApi]`](#publicapi). [since 2.4]
+  covers everything below it. Only the method-call rule reads the list. Prefer [`#[PublicApi]`](#publicapi) on a class
+  you own, and keep the list for types you cannot annotate, such as a package's interface that a module implements.
+  [since 2.4]
 - A receiver the analyser cannot resolve is not reported. An unknown type is no evidence of a violation, and guessing
   would turn the rule into noise.
 - One line can produce two findings. `(new ShopService())->run()` both names the other module and calls into it. Those
