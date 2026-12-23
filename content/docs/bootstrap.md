@@ -66,8 +66,8 @@ cover deeper wiring:
 ### File cache
 
 ```php
-enableFileCache(?string $dir = null);             // default: system temp directory
-setFileCache(bool $enabled, ?string $dir = null); // default: system temp directory
+enableFileCache(?string $dir = null);             // default: .gacela/cache in the application root
+setFileCache(bool $enabled, ?string $dir = null); // default: .gacela/cache in the application root
 ```
 
 The file cache is off by default. Enable it in production to keep resolved class names and merged configuration
@@ -75,7 +75,7 @@ between requests.
 
 A configured directory is relative to the application root. Even a leading `/` stays under the app; use
 `GACELA_CACHE_DIR` for an external absolute path. Cache filenames include a hash of the application root, so several
-applications can safely share the default system temporary directory.
+applications can share one external directory. Add `.gacela/` to `.gitignore`.
 
 ```php
 <?php # gacela.php

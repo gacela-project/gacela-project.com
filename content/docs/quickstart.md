@@ -1,6 +1,6 @@
 ---
 title: Quickstart
-description: Install Gacela 2.6 and build a working module in a few minutes.
+description: Install Gacela 2.9 and build a working module in a few minutes.
 ---
 
 # Quickstart
@@ -14,10 +14,10 @@ complete module and run it from the command line.
 
 ## Installation
 
-Gacela 2.6 requires **PHP 8.3 or newer**. Install it from [Packagist](https://packagist.org/packages/gacela-project/gacela):
+Gacela 2.9 requires **PHP 8.3 or newer**. Install it from [Packagist](https://packagist.org/packages/gacela-project/gacela):
 
 ```bash
-composer require gacela-project/gacela:^2.6
+composer require gacela-project/gacela:^2.9
 ```
 
 ## Start with the code you want to run
@@ -161,7 +161,7 @@ Facade reached the service.
 | `Class "Module\\Facade" not found` | Confirm the PSR-4 mapping, then run `composer dump-autoload` again                                                 |
 | Gacela cannot resolve `Factory`    | Confirm `Factory.php` is beside `Facade.php`, both use `namespace Module`, and the class name is exactly `Factory` |
 | `vendor/autoload.php` is missing   | Run `composer install` from the project root                                                                       |
-| Your PHP version is rejected       | Run `php -v`; Gacela 2.6 requires PHP 8.3+                                                                         |
+| Your PHP version is rejected       | Run `php -v`; Gacela 2.9 requires PHP 8.3+                                                                         |
 
 You now have a complete Gacela module. Add a [Provider](/docs/provider) only when it needs another module or an
 infrastructure service. Add a [Config](/docs/config) only when it needs application settings.

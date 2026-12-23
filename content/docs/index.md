@@ -1,6 +1,6 @@
 ---
 title: Documentation
-description: The shortest path from installation to a production-ready Gacela 2.6 module.
+description: The shortest path from installation to a production-ready Gacela 2.9 module.
 ---
 
 # Gacela documentation
