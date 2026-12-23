@@ -377,10 +377,17 @@ The main [`Container`](/docs/bootstrap#gacela-container) implements PHP's `Array
 
 $container = Gacela::container();
 
-$container[LoggerInterface::class] = static fn () => new FileLogger(); // set(): built on the first read, then shared
-$logger = $container[LoggerInterface::class];                          // get(): resolve the service
-isset($container[LoggerInterface::class]);                             // has(): can get() resolve it?
-unset($container[LoggerInterface::class]);                             // remove(): drop the service
+// set(): built on the first read, then shared
+$container[LoggerInterface::class] = static fn () => new FileLogger();
+
+// get(): resolve the service
+$logger = $container[LoggerInterface::class];
+
+// has(): can get() resolve it?
+isset($container[LoggerInterface::class]);
+
+// remove(): drop the service
+unset($container[LoggerInterface::class]);
 ```
 
 Assign a closure or an object. A class name is stored as text, and reading it returns that text.
