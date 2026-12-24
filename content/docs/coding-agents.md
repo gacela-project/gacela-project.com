@@ -21,7 +21,7 @@ This writes a block into the project's `AGENTS.md`, and creates the file if it d
 <!-- gacela:start -->
 ## Gacela
 
-This project is split into Gacela modules. Before changing PHP code, read `vendor/gacela-project/gacela/resources/agents/gacela.md` and follow it. Check your work with `vendor/bin/gacela doctor --only-problems`.
+This project is split into Gacela modules. Before changing PHP code, read `vendor/gacela-project/gacela/resources/agents/gacela.md` and follow it. Check your work with `vendor/bin/gacela doctor --only-problems`. (Written by `vendor/bin/gacela agents:install`.)
 <!-- gacela:end -->
 ```
 
@@ -29,8 +29,10 @@ This project is split into Gacela modules. Before changing PHP code, read `vendo
   upgrading Gacela updates it with nothing to regenerate.
 - **Safe to run again.** The command rewrites only the text between the markers. The rest of `AGENTS.md` is yours, and
   it stays as it was.
-- **Most agents read `AGENTS.md`.** For Claude Code, add `@AGENTS.md` to your `CLAUDE.md`, or run the command and copy
-  the block there.
+- **Most agents read `AGENTS.md`.** Claude Code does too, unless the project has a `CLAUDE.md`, `.claude/CLAUDE.md` or
+  `CLAUDE.local.md`: then it reads those instead. The command adds the block to each of them that exists, except to one
+  that imports `AGENTS.md`, and never creates one. [since 2.10] An older Claude Code reads no `AGENTS.md`: put a line
+  `@AGENTS.md` into a `CLAUDE.md` beside it.
 
 ## What the guide covers
 
@@ -41,8 +43,8 @@ This project is split into Gacela modules. Before changing PHP code, read `vendo
 - the rules: cross a module only through its Facade, Facades delegate, Factories build, Providers supply other modules;
 - which way to get a dependency, pointing at [getting dependencies](/docs/getting-dependencies);
 - the commands that answer "is this right?" in one call: `doctor --only-problems`, `debug:graph --check`,
-  `list:modules --json`, `debug:module`;
-- the static analysis rules, and how to turn on the cross-module one;
+  `debug:graph App/Billing`, `debug:module`;
+- that none of these commands checks the rule about Facades, and the PHPStan setting that does;
 - testing a module with `bootstrapModule()`.
 
 For anything deeper, it points at the docs in `vendor/gacela-project/gacela/docs/`, so the agent reads the page for the

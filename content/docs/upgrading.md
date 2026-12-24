@@ -1,6 +1,6 @@
 ---
 title: Upgrading Gacela
-description: Move from 1.21 to 2.0, then through 2.1 to 2.9: PHP and container requirements, removed APIs, declared service accessors, and what to verify.
+description: Move from 1.21 to 2.0, then through 2.1 to 2.11: PHP and container requirements, removed APIs, declared service accessors, and what to verify.
 ---
 
 # Upgrading Gacela
@@ -274,7 +274,8 @@ composer require gacela-project/gacela:^2.9
 - **With the file cache on, use `gacela-project/container` 2.3.1 or later.** 2.3.0 breaks an application that has an
   object as the default value of a constructor parameter, such as `Money $price = new Money(5)`. The first request
   works, and every later one fails with `Call to undefined method Money::__set_state()`. To fix it, run
-  `composer update gacela-project/container`: the next request replaces the damaged cache file. [since 2.8]
+  `composer update gacela-project/container`: the next request replaces the damaged cache file. [since 2.8] Gacela 2.10
+  requires 2.3.1, so you do not need this step there.
 - **The file cache moved.** `enableFileCache()` without a directory now writes to `.gacela/cache` in the application
   root, not to the system temp directory. Add `.gacela/` to `.gitignore`, and let the application user write there or
   set `GACELA_CACHE_DIR`. Gacela ignores a cache file that belongs to another user or that another user could change,
@@ -298,3 +299,56 @@ composer require gacela-project/gacela:^2.9
 - **`FileCache::clear()` deletes only its own files**, no longer every PHP file in its directory. [since 2.9]
 - **An alias loop stops the bootstrap** with `AliasLoopException`. Both aliases resolved to `null`. [since 2.9]
 - **Psalm stops on a `<crossModule>` or `<moduleRules>` setting it does not know.** It used to ignore it. [since 2.9]
+
+## Moving on to 2.10
+
+```bash
+composer require gacela-project/gacela:^2.10
+```
+
+Nothing to rewrite. These changes can alter a result, or fail a build that passed:
+
+- **`gacela.php` has the last word over [installed packages](/docs/packages#merge-order) in every bootstrap.** Without a
+  bootstrap closure, as in every `vendor/bin/gacela` command, the package used to win, and its plugins, tags and
+  listeners came after yours. They come first now.
+- **An interface can have both an implementation and a [plugin stack](/docs/extensions#plugin-stacks).** One hid the
+  other. `get()` now means the implementation, and `getPluginStack()` the stack. To replace a stack, pass a
+  `PluginStack` object to `Container::set()`: an `addLazy()` closure that returns one no longer does it.
+- **`resetInMemoryCache()` in `gacela.php` drops a `Gacela::addGlobal()` also when there is a bootstrap closure**,
+  whether that file or the closure made it.
+- **[`doctor`](/docs/cli#doctor) exits `1` for a binding to a class that does not exist.** If only your host application
+  loads that class, and not Composer, bind a closure.
+- **`doctor` and [`cache:warm`](/docs/cli#cache-warm) exit `1` for a Facade with a syntax error**, except in test
+  namespaces.
+- **[`debug:graph <module>`](/docs/cli#debug-graph) shows what the module uses and who uses it.** It showed the module
+  alone, without any dependency. With `--check` it fails on a cycle that the module is in, and on a name that matches no
+  module. If you made a `--compare-to` baseline with a module name, write it again.
+- **The opt-in [cross-module rules](/docs/module-boundaries#the-cross-module-rules) report more**: `new`, static calls
+  and constants of another module in a trait. PHPStan also reports calls on `?Ledger` or `Ledger|false`, and first-class
+  callables such as `$ledger->total(...)`.
+- **`debug:graph --check` and `doctor` read more imports**: those of a braced namespace, and one after a comment in a
+  `use` list. A cycle or a forbidden dependency that they missed now fails.
+- **`getProvidedDependency()` raises its deprecation notice also for a binding to something that is not a class.** It
+  returned `null` without one.
+- **A [`bootstrapModule()`](/docs/testing#testing-one-module) double also replaces what the module's own Provider
+  builds**, such as `#[Provides(CustomerFacade::class)]`. The test ran with the real one. `null` as the double of a
+  container id is refused.
+
+One fix is a reason to upgrade: `cached($callback, __METHOD__)` without the arguments stored
+[one result for every call](/docs/cacheable-methods#opting-out-of-backtrace), so user 2 could get user 1.
+
+## Moving on to 2.11
+
+```bash
+composer require gacela-project/gacela:^2.11
+```
+
+Nothing to rewrite. `gacela-project/container` is now `^2.3.2`. One setting,
+[`gacelaModules`](/docs/module-boundaries#phpstan), replaces the three PHPStan blocks for module boundaries. The old
+blocks still work. One change can fail a build that passed:
+
+- **The opt-in cross-module rules also report a property of another module's object**, read or written, such as
+  `$this->invoice->total`. They saw only method calls. The same goes for `$status->value` on another module's enum. Read
+  the value through the module's Facade, or mark the class with [`#[PublicApi]`](/docs/module-boundaries#publicapi). To
+  keep it off for now, ignore `gacela.crossModulePropertyAccess` in PHPStan or suppress
+  `GacelaCrossModulePropertyAccess` in Psalm.

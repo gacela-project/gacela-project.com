@@ -184,8 +184,16 @@ public function getUser(int $id): array
 }
 ```
 
+Pass both yourself too when an argument cannot be serialized, such as a closure or a `PDO` connection: pass something
+else that identifies the call.
+
 ::: warning Pass both or neither
-With `__METHOD__` and no `$args`, Gacela 2.9 stores one entry for every call: `getUser(2)` returns user 1.
+With the name of the method and no `$args`, a call from a helper or a closure cannot see the arguments, so every call
+shares one entry. Before 2.10, `__METHOD__` alone did that in the `#[Cacheable]` method itself: `getUser(2)` returned
+user 1.
+
+In a helper or a closure, write the name of the `#[Cacheable]` method: `__METHOD__` there names the helper or the
+closure, so nothing is cached.
 :::
 
 ## Caching `null`

@@ -1,6 +1,6 @@
 ---
 title: Documentation
-description: The shortest path from installation to a production-ready Gacela 2.9 module.
+description: The shortest path from installation to a production-ready Gacela 2.11 module.
 ---
 
 # Gacela documentation
@@ -26,7 +26,7 @@ next concept only when you need it.
   </a>
   <a class="card-grid__card" href="/docs/upgrading">
     <strong>Upgrade Gacela</strong>
-    <span>From 1.21 to 2.0, then through each minor to 2.9.</span>
+    <span>From 1.21 to 2.0, then through each minor to 2.11.</span>
   </a>
   <a class="card-grid__card" href="/used-in">
     <strong>Study a real application</strong>

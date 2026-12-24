@@ -99,6 +99,8 @@ return function (GacelaConfig $config) {
 Every `$container->get('session')` returns a fresh `SessionHandler`. The closure may type-hint `Container` to resolve
 its own dependencies.
 
+An id can be a numeric string, as in `addFactory('404', ...)`. [since 2.10] `loadDefinitions()` does not accept one.
+
 ## Lazy Services
 
 ```php

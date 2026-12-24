@@ -98,6 +98,7 @@ one rule on its own.
 | A `#[Cacheable]` key mentions the arguments [since 2.3]                                        | `gacela.cacheableKeyIgnoresArguments` | `GacelaCacheableKeyIgnoresArguments` | on |
 | A cross-module reference the source **names**                                                 | `gacela.crossModuleWithoutFacade`  | `GacelaCrossModuleAccess`        | opt-in |
 | A cross-module call the source does **not** name                                              | `gacela.crossModuleMethodCall`     | `GacelaCrossModuleMethodCall`    | opt-in |
+| A property of another module's object [since 2.11]                                            | `gacela.crossModulePropertyAccess` | `GacelaCrossModulePropertyAccess` | opt-in |
 | A dependency the project's [rules file](/docs/module-boundaries#declaring-which-modules-may-depend-on-which) forbids | `gacela.declaredModuleDependency`  | `GacelaDeclaredModuleDependency` | opt-in |
 | A pillar accessor declared with `#[ServiceMap]`, not `@method` [since 2.3]                     | `gacela.serviceMapMissing`         | `GacelaServiceMapMissing`        | opt-in |
 
@@ -325,8 +326,8 @@ composer remove --dev gacela-project/phpstan-extension
 | `phpstan-extension`                            | Built in                                       |
 |------------------------------------------------|------------------------------------------------|
 | `includes: …/phpstan-extension/extension.neon` | `includes: …/gacela/phpstan-gacela.neon`       |
-| `parameters.gacela.modulesNamespace`           | `rootNamespace`, on the two cross-module rules |
-| `parameters.gacela.excludedNamespaces`         | `sharedNamespaces`, on the same two rules      |
+| `parameters.gacela.modulesNamespace`           | `parameters.gacelaModules.rootNamespace`       |
+| `parameters.gacela.excludedNamespaces`         | `parameters.gacelaModules.sharedNamespaces`    |
 
 Its `EnforceModuleBoundariesForMethodCallRule` is `CrossModuleMethodCallRule` here. The boundary check also has a
 second half the package never covered: the references a source names.

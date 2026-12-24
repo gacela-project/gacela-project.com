@@ -107,6 +107,10 @@ Order matters: members run in declaration order. Repeated `addPluginStack()` cal
 is how a project adds a member to a stack a package declared. A class declared by both keeps the position its first
 declarer gave it.
 
+The same interface can also have an implementation, registered with `addBinding()`, `addLazy()` or `addFactory()`.
+`get()` then means the implementation, and `getPluginStack()` the stack. [since 2.10] `extendService()` extends the
+implementation, unless it comes from `addBinding()`: an extension never applies to a binding.
+
 Members resolve on first use, not at registration. A class that does not exist, or does not implement the contract,
 throws at that point. Run [`doctor`](/docs/cli#doctor) to find both at diagnostic time instead.
 
@@ -290,6 +294,8 @@ return function (GacelaConfig $config) {
 Asking for a key nobody registered throws an `OutOfBoundsException` that lists the known keys.
 
 A key whose class does not exist throws a `HandlerRegistryException` that names both. [since 2.9]
+
+Repeated `addHandlerRegistry()` calls for one registry add up, also in the same file. [since 2.10]
 
 ## Health Check Registration
 

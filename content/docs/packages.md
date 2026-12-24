@@ -64,9 +64,10 @@ Naming a package means its config is never read. It does not undo effects afterw
 checked before the manifest is touched. A project that wants only its own `gacela.php` to decide what runs at boot
 pays nothing for the feature and reads nothing from `vendor/`.
 
-Both forms work in the bootstrap closure and in `gacela.php`, and they add up across the two. **They cannot be read
-from `gacela-{APP_ENV}.php`**: an environment file is merged after the packages, so an opt-out written there would
-arrive after the code it refuses had already run. `doctor` reports one written there.
+Both forms work in the bootstrap closure and in `gacela.php`, and all calls add up. Before 2.10, a second call in the
+same file replaced the first, so the code of a refused package ran. **They cannot be read from `gacela-{APP_ENV}.php`**:
+an environment file is merged after the packages, so an opt-out written there would arrive after the code it refuses had
+already run. `doctor` reports one written there.
 
 ## What a package can contribute
 
@@ -86,6 +87,9 @@ A package can also contribute by attribute, with no line in the config file. A c
 [`#[Tag]`](/docs/bindings#service-tags) or [`#[AsListener]`](/docs/events#your-own-events), and joins like an
 application class. Gacela reads only the package's own psr-4 namespaces, and only for a discovered package. The package
 still needs `extra.gacela.config`, even if the file it names configures nothing. [since 2.5]
+
+A package can read a service that the application's `gacela.php` declares with
+[`addExternalService()`](/docs/bindings#runtime-values-from-bootstrap). [since 2.10]
 
 Two things a package should not use:
 
@@ -139,8 +143,10 @@ Gacela caches the resolved list of config files in the cache directory, keyed by
 `vendor/composer/installed.json`. A `composer install` invalidates it, and nothing else has to. The warm path is a
 `stat` and an `include` of a small PHP array. An application where no package declares the key pays one `stat`.
 
-`setFileCache(false)` turns the cache off, so every boot re-reads the manifest. `dontDiscover(['*'])` reads
-nothing, so there is nothing to cache. `cache:warm` and `cache:clear` treat the file like every other cache file.
+Without the file cache, every boot reads the manifest: about 0.1 ms with 138 packages when none of them configures
+Gacela, and 1.5 ms when one does. [since 2.10] The same goes for an application with a `gacela-{APP_ENV}.php` file,
+because that file may name another cache directory. `dontDiscover(['*'])` reads nothing, so there is nothing to cache.
+`cache:warm` and `cache:clear` treat the file like every other cache file.
 
 ## Checklist for a package author
 

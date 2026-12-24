@@ -136,10 +136,15 @@ arrives on:
 | an `AbstractFactory`, `AbstractConfig` or `AbstractProvider` instance    | that pillar of the module its key's **Facade** names, as with the `swapModule*()` calls below                  |
 | any other object, keyed by a class or interface                          | a container binding, a lazy service, a binding scoped to the module's pillars, and a resolved-class override   |
 | a `Closure` or a class-string, keyed by a class or interface             | a container binding, a lazy service, and a binding scoped to the module's pillars                              |
-| anything, keyed by a **container id**                                    | a replacement for that id wherever it is registered, including in the module's own Provider                     |
+| anything but `null`, keyed by a **container id**                         | a replacement for that id wherever it is registered, including in the module's own Provider                     |
 
 The binding scoped to the module's pillars wins over a class that `gacela.php` binds for the same type. Every class
 outside the module keeps what `gacela.php` declares.
+
+Under a container id, a string, a number or a list is the value itself. The exact name of a class is built by the
+container; `static fn () => 'DateTime'` gives the string. A double also replaces what the module's own Provider
+registers under the same key, such as `#[Provides(CustomerFacade::class)]`. Two things are not replaced: a contextual
+binding made in the Provider, and a plugin stack that the Provider registers. [since 2.10]
 
 The fourth argument, `configFn`, is a `GacelaConfig` closure. It adds to the narrowing instead of replacing it:
 
@@ -155,7 +160,7 @@ Like `bootstrapGacela()`, it bootstraps once per test, and `tearDown()` drops ev
 - **A neighbour has to leave its Facade open.** You cannot hand a stand-in to a consumer that type-hints a `final`
   Facade. Where the Facade must stay `final`, replace the neighbour's Factory instead.
 - **A double must be an instance of what it is registered under.** Otherwise a `ModuleDoubleException` refuses it,
-  instead of a failure at the consumer that type-hints the real one.
+  instead of a failure at the consumer that type-hints the real one. It also refuses `null` under a container id.
 - **Gacela does not check whether the module depends on the doubled class.** Reflection cannot see every way a module
   reaches a dependency, so such a check would refuse legitimate tests.
 
