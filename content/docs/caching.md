@@ -26,8 +26,8 @@ process, and can also persist it to disk between runs.
 - **Container plans**: with the file cache on, Gacela also saves how its containers build each class, in
   `gacela-container-plans-{hash}.php`. The next process starts from that file instead of reading every constructor
   again. A process writes it when it ends, only if it met a class the file did not have. An entry whose class file
-  changed is dropped, and `cache:clear` deletes the file. This needs
-  [container 2.3.1 or later](/docs/upgrading#moving-on-to-2-9). [since 2.8]
+  changed is dropped, and `cache:clear` deletes the file. [since 2.8] Before 2.10, require
+  [container 2.3.1 or later](/docs/upgrading#moving-on-to-2-9) yourself.
 
 Turn on and tune the file cache at bootstrap with `enableFileCache()`.
 [Bootstrap > File cache](/docs/bootstrap#file-cache) covers the API, how Gacela picks the cache directory, and the

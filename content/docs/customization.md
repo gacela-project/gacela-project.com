@@ -166,5 +166,8 @@ return static function (GacelaConfig $config): void {
 };
 ```
 
+The call in `gacela.php` also drops a `Gacela::addGlobal()` made in that file or in the bootstrap closure. Before 2.10,
+Gacela kept it when there was a closure.
+
 In a long-running process that must clear every runtime and file-backed resolution cache, use
 [`Gacela::resetCache()`](/docs/bootstrap#gacela-resetcache).

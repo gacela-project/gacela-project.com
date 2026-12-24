@@ -21,8 +21,8 @@ It comes in **two halves**. Enable them together.
 
 The first matches the module names a source *writes*: a `new`, a static call, a class constant, a static property, and
 `extends`, `implements`, trait use, attributes, `instanceof` and `catch` [since 2.9]. The second, new in 2.1, resolves
-the receiver of a method call by **type**. Once dependencies go through Providers and constructors, that is how code
-crosses a boundary:
+the receiver of a method call by **type**, and the object of a property too [since 2.11]. Once dependencies go through
+Providers and constructors, that is how code crosses a boundary:
 
 ```php
 public function __construct(
@@ -41,29 +41,31 @@ codebases most likely to cross boundaries.
 
 ### PHPStan
 
-Both rules ship commented out in `phpstan-gacela.neon`. Register them with your namespaces:
+One setting enables both halves: [since 2.11]
 
 ```neon
-services:
-    -
-        class: Gacela\PHPStan\Rules\CrossModuleViaFacadeRule
-        tags: [phpstan.rules.rule]
-        arguments:
-            rootNamespace: App\Modules
-            modulePathSegments: 1     # how many segments under the root identify a module
-            sharedNamespaces:         # optional shared kernels, exempt from the check
-                - App\Modules\Shared
-    -
-        class: Gacela\PHPStan\Rules\CrossModuleMethodCallRule
-        tags: [phpstan.rules.rule]
-        arguments:
-            rootNamespace: App\Modules
-            modulePathSegments: 1
-            sharedNamespaces:
-                - App\Modules\Shared
-            ignoreReceivers:          # optional types that any module may call
-                - App\Modules\Shop\GlobalEnvironmentInterface
+# phpstan.neon
+parameters:
+    gacelaModules:
+        rootNamespace: App\Modules
 ```
+
+The other keys are optional:
+
+| Key                  | Default                              | What it does                                                                              |
+|----------------------|--------------------------------------|-------------------------------------------------------------------------------------------|
+| `modulePathSegments` | `1`                                  | How many segments under the root identify a module                                        |
+| `sharedNamespaces`   | `[]`                                 | Shared kernels, exempt from the check                                                     |
+| `ignoreReceivers`    | `[]`                                 | Classes and interfaces whose methods and properties any module may use                    |
+| `publicApiSegments`  | `Shared`, `Transfer`, `Dto`, `Event` | Sub-namespaces that [a module publishes](#the-namespace-convention)                       |
+| `rulesFile`          | none                                 | The [declared rules](#declaring-which-modules-may-depend-on-which) to check as well       |
+
+An unknown key stops the run, and so does another key without `rootNamespace`. PHPStan adds up the lists of included
+configs. To replace one, write `sharedNamespaces!:`.
+
+The setting comes with `phpstan-gacela.neon`, which [static analysis](/docs/static-analysis#phpstan) shows how to load.
+Before 2.11, each rule was a block of its own under `services:`. Those blocks still work. Replace them with the setting,
+because with both every finding comes twice. A block is still the way to check a second root namespace.
 
 ### Psalm [since 2.1]
 
@@ -94,13 +96,21 @@ than no rule: it reads as a green check, and nothing tells you the boundary went
   sanctioned crossing. A **written reference** is allowed only for a class that extends `AbstractFacade`, whatever its
   name [since 2.9], because naming `SomeFacadeInterface::class` is not a call through one.
 - A call on a class listed in `ignoreReceivers` is allowed, whatever module it belongs to. An interface or base class
-  covers everything below it. Only the method-call rule reads the list. Prefer [`#[PublicApi]`](#publicapi) on a class
-  you own, and keep the list for types you cannot annotate, such as a package's interface that a module implements.
-  [since 2.4]
+  covers everything below it. Only calls and properties read the list, so a written name is still reported. Prefer
+  [`#[PublicApi]`](#publicapi) on a class you own, and keep the list for types you cannot annotate, such as a package's
+  interface that a module implements. [since 2.4]
 - A receiver the analyser cannot resolve is not reported. An unknown type is no evidence of a violation, and guessing
   would turn the rule into noise.
 - One line can produce two findings. `(new ShopService())->run()` both names the other module and calls into it. Those
   are two crossings with two corrections, so both are reported.
+
+A **property** follows the rules of a call: `$this->invoice->total` is reported, read or written, unless the module
+exports the class. So is `$status->value` on an enum: mark an enum that your module hands out with `#[PublicApi]`.
+Properties have their own identifier, `gacela.crossModulePropertyAccess`, so you can
+[suppress](/docs/static-analysis#what-is-checked) them and keep the calls. [since 2.11]
+
+Code in a **trait** is checked in the module that owns the trait. It may also call into the module of the class that
+uses it. A trait without a module, or in a shared namespace, is checked as the class that uses it. [since 2.10]
 
 To see your app's real module dependency graph, run [`debug:graph`](/docs/cli#debug-graph).
 
@@ -133,7 +143,7 @@ and `Event`. `App\Billing\Shared\Invoice` and `App\Billing\Domain\Dto\Money` are
 Segments match whole, at any depth, never as prefixes: `Event` publishes `App\Billing\Event\` and leaves
 `App\Billing\EventHandler\` alone. The convention never publishes a class that sits directly in its module.
 
-Configure it on both cross-module rules:
+Configure it beside `rootNamespace`:
 
 |                 | PHPStan                             | Psalm                                    |
 |-----------------|-------------------------------------|------------------------------------------|
@@ -233,13 +243,10 @@ Your editor reads it per class, through whichever analyser you run:
 
 ```neon
 # phpstan.neon
-services:
-    -
-        class: Gacela\PHPStan\Rules\DeclaredModuleDependencyRule
-        tags: [phpstan.rules.rule]
-        arguments:
-            rootNamespace: App
-            rulesFile: %currentWorkingDirectory%/module-rules.json
+parameters:
+    gacelaModules:
+        rootNamespace: App
+        rulesFile: module-rules.json    # from the directory you run PHPStan in
 ```
 
 ```xml
@@ -251,12 +258,16 @@ services:
 
 One file, two readers, on purpose: nobody trusts a boundary that holds in CI and not in the editor.
 
+`gacelaModules` also turns on the cross-module rules. [since 2.11] With PHPStan 2.1.2 and later, an edit of the rules
+file is noticed at once. [since 2.10] With an older version, clear the result cache.
+
 The rules are **self-invalidating**, like the cycle allow list. A `from`, `allow` or `deny` that names a namespace
 matching no module fails the check: a rule about a module that no longer exists still reads as a boundary under watch.
-A `deny` that never fires is not an error. That is the rule doing its job.
+A `deny` that never fires is not an error. That is the rule doing its job. Only `debug:graph --check --rules` reports a
+rule that matches nothing, not the analysers, so run it in CI.
 
-`--rules` cannot be combined with a filter argument. In a narrowed graph, a rule about a filtered-out module looks the
-same as a rule about a module that no longer exists, and those two must not look alike.
+With a module name, `debug:graph Billing --check --rules=module-rules.json` reports only what involves that module, and
+no rules that match nothing. [since 2.10]
 
 `--check --format=json` writes the findings as a report instead of lines, for a CI job that wants more than an exit
 code:

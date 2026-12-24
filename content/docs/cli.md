@@ -22,8 +22,8 @@ looked only in the working directory, and failed after a single `cd src`.
 
 ## Tab completion and suggestions [since 2.9]
 
-Press Tab to complete command names, module names, config keys, pillar kinds and template names. For the current Bash
-session:
+Press Tab to complete command names, module names, config keys, pillar kinds and template names, and the ids of
+`debug:provides`, except class names with a namespace [since 2.10]. For the current Bash session:
 
 ```bash
 eval "$(vendor/bin/gacela completion bash)"
@@ -32,7 +32,8 @@ eval "$(vendor/bin/gacela completion bash)"
 `vendor/bin/gacela completion --help` prints the permanent setup for Bash, Zsh and Fish.
 
 A name with a typo gets the closest matches. It works for module names in `list:modules`, `debug:module`,
-`debug:modules`, `debug:graph` and `doctor`, for keys in `debug:config`, and for paths in `make:module` and `make:file`:
+`debug:modules`, `debug:graph` and `doctor`, for keys in `debug:config`, for ids in `debug:provides` [since 2.10], and
+for paths in `make:module` and `make:file`:
 
 ```text
 $ vendor/bin/gacela debug:module Blogg
@@ -40,6 +41,12 @@ No module matches "Blogg".
 Did you mean?
   - Blog
 ```
+
+## JSON output
+
+Every command that can print JSON accepts `--json`. The output stays valid when your project raises a PHP notice or
+deprecation: `vendor/bin/gacela` shows it on the error output. When `gacela.php` or a config file does not load,
+`--json` answers with the error and its place. [since 2.10]
 
 ## Project setup
 
@@ -56,7 +63,7 @@ vendor/bin/gacela init [--force|-f]
 ### `agents:install` [since 2.5]
 
 Point the project's `AGENTS.md` at the guide Gacela ships for coding agents. The command writes between markers that
-only it rewrites. See [coding agents](/docs/coding-agents).
+only it rewrites. A `CLAUDE.md` that exists gets the same block. [since 2.10] See [coding agents](/docs/coding-agents).
 
 ```bash
 vendor/bin/gacela agents:install
@@ -132,7 +139,8 @@ dependency tree. Compare `debug:modules` (all modules, whether each pillar's dep
 vendor/bin/gacela debug:module <module> [-j|--json] [-t|--tree]
 ```
 
-- `module`: module name, or a part of it (required)
+- `module`: module name (required). A part of a name shows every match; an exact name shows only that module, so
+  `Billing` no longer prints `BillingExport` too. [since 2.11]
 - `-j`, `--json`: output machine-readable JSON
 - `-t`, `--tree`: only print the dependency tree
 
@@ -145,15 +153,15 @@ Facade use.
 vendor/bin/gacela debug:graph [<filter>] [-f|--format=text|mermaid|graphviz|json] [-j|--json] [--check]
 ```
 
-- `filter`: only include modules matching this substring
+- `filter`: a module name, or a part of it: show what it uses and who uses it. [since 2.10] With `--check`, only a cycle
+  that the module is in fails, and so does a name that matches no module.
 - `-f`, `--format`: `text` (default), `mermaid`, `graphviz`, or `json`
 - `-j`, `--json`: shorthand for `--format=json`
 - `--check`: exit non-zero when an unreviewed dependency cycle exists
 - `--allowed-cycles <file>`: JSON allowlist of reviewed cycles and their reasons
-- `--rules <file>`: [since 2.2] exit non-zero on a dependency your
-  [module rules file](/docs/module-boundaries#declaring-which-modules-may-depend-on-which) forbids. You cannot combine
-  it with a filter argument: in a narrowed graph, a rule about a filtered-out module looks the same as a rule about a
-  module that no longer exists.
+- `--rules <file>`: [since 2.2] exit non-zero on a dependency your [module rules
+  file](/docs/module-boundaries#declaring-which-modules-may-depend-on-which) forbids. Needs `--check`. With a filter, it
+  reports only what involves that module, and no rules that match nothing. [since 2.10]
 - `-c`, `--compare-to <graph.json>`: diff the current graph against saved JSON output. It writes only the diff, so it
   refuses `--check`, `--rules` and `--allowed-cycles`: run the check as its own step. [since 2.7] It also refuses
   `--format` and `--json`, because the diff is always Markdown. [since 2.9]
@@ -200,6 +208,8 @@ vendor/bin/gacela debug:provides [<id>] [-j|--json]
 
 The table shows the id, the module, the Provider and the method. Two modules that declare the same id do not collide,
 because each resolves through its own container, so **both rows stay**. That is the reason to look here at all.
+
+For an id it cannot find, it suggests the closest ones. [since 2.10]
 
 It lists only ids declared with the attribute. Finding the ids a Provider registers in code with `$container->set()`
 would mean running the Provider.
@@ -260,8 +270,8 @@ vendor/bin/gacela cache:warm [-c|--clear] [-a|--attributes]
 
 **Exit code.** As of 2.1 the command exits non-zero when module discovery fails or any module fails to warm, so a broken
 deploy step does not show green. Before, it always exited `0` and printed the failures as warnings. It also exits
-non-zero, and names the file, when it cannot write a cache file. [since 2.9] It writes the merged configuration cache
-only when the file cache is enabled.
+non-zero, and names the file, when it cannot write a cache file [since 2.9], and when a Facade has a syntax error,
+except in test namespaces [since 2.10]. It writes the merged configuration cache only when the file cache is enabled.
 
 When it writes no merged configuration cache, it says why. [since 2.6] A config source may have changed in the same
 second: the next bootstrap then writes it. Or the configuration holds a value that
@@ -308,6 +318,12 @@ CI job can tell "all checks passed" from "found no modules to check". [since 2.4
 
 `gacela.php` is optional. When it is missing, the text output says so and names the directory where it looked. The exit
 code stays the same. [since 2.9]
+
+Two faults are errors, not warnings, so they fail without `--strict`: [since 2.10]
+
+- A binding to a class that does not exist, most often a forgotten `use` in `gacela.php`. If only your host application
+  can load the class, bind a closure: `addBinding('db', static fn (): LegacyDb => new LegacyDb())`.
+- A Facade with a syntax error, except in test namespaces.
 
 The staleness check also covers the **merged configuration cache**. It compares it against every file `ConfigLoader`
 would read: base patterns, environment patterns and local overrides. A cache written by `cache:warm` keeps serving old
@@ -438,6 +454,9 @@ vendor/bin/gacela make:module [-s|--short-name] [-t|--template=basic|service|min
 
 Both generators check every target before writing any. Without `--force`, a run that would replace an existing file
 writes nothing, names the files in the way, and exits `1`. [since 2.3]
+
+Both say when Composer cannot load the new class yet, so you know to run `composer dump-autoload`. `--with-tests` says
+when a plain `phpunit` would leave out the new test. [since 2.10]
 
 ```bash
 vendor/bin/gacela make:module -s App/TestModule

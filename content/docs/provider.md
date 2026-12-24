@@ -146,6 +146,9 @@ public function provideModuleDependencies(Container $container): void
 }
 ```
 
+The same notice comes for a binding to something that is not a class, most often a forgotten `use` in `gacela.php`. For
+an interface that nothing provides, it shows the `addBinding()` line to add. [since 2.10]
+
 ### Mixing with `provideModuleDependencies()`
 
 You can use attributes alongside the traditional method. Attribute services are registered first, then
